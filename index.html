@@ -3,12 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VibeCut Premiere Studio — Free Online Video Editor, Sinhala/English Voice Captions & MP4 Export</title>
-  <meta name="description" content="Free online Premiere-style video editor with live Sinhala & English voice-synced captions, broadcast templates, and MP4 export.">
+  <title>VibeCut Premiere Studio — Auto Video Voice-to-Subtitle AI & MP4 Export</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Sinhala:wght@500;600;700;800;900&family=Orbitron:wght@600;800&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Noto+Sans+Sinhala:wght@500;600;700;800;900&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <style>
     * { box-sizing: border-box; }
@@ -21,16 +20,8 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #18191d; }
     ::-webkit-scrollbar-thumb { background: #343741; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #4f5463; }
-
-    .nle-panel {
-      background-color: #1a1b20;
-      border: 1px solid #2b2d36;
-    }
-    .nle-header {
-      background-color: #141519;
-      border-bottom: 1px solid #2b2d36;
-    }
+    .nle-panel { background-color: #1a1b20; border: 1px solid #2b2d36; }
+    .nle-header { background-color: #141519; border-bottom: 1px solid #2b2d36; }
     .program-monitor-bg {
       background-color: #0d0e11;
       background-image:
@@ -40,15 +31,6 @@
         linear-gradient(-45deg, transparent 75%, #14151a 75%);
       background-size: 20px 20px;
       background-position: 0 0, 0 10px, 10px -10px, -10px 0;
-    }
-    .timeline-ruler {
-      background-image: repeating-linear-gradient(
-        to right,
-        #3f424e 0px,
-        #3f424e 1px,
-        transparent 1px,
-        transparent 20px
-      );
     }
     input[type="range"] {
       -webkit-appearance: none;
@@ -69,35 +51,32 @@
       border-radius: 2px;
       background: #3b82f6;
       margin-top: -4px;
-      box-shadow: 0 0 8px rgba(59, 130, 246, 0.8);
     }
   </style>
 </head>
 <body class="min-h-screen lg:h-screen lg:overflow-hidden flex flex-col select-none text-xs">
 
-  <!-- TOP HEADER BAR -->
+  <!-- TOP PREMIERE BAR -->
   <header class="min-h-[44px] bg-[#111215] border-b border-[#2b2d36] px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
     <div class="flex items-center gap-2.5">
-      <div class="w-7 h-7 rounded bg-[#2563eb] flex items-center justify-center font-extrabold text-white tracking-tighter text-sm shadow">
-        Pr
-      </div>
+      <div class="w-7 h-7 rounded bg-[#2563eb] flex items-center justify-center font-extrabold text-white text-sm shadow">Pr</div>
       <div>
-        <span class="font-bold text-sm text-white tracking-tight">VibeCut Premiere <span class="text-blue-400">PRO</span></span>
-        <span class="hidden sm:inline-block ml-2 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Free Cloud Studio</span>
+        <span class="font-bold text-sm text-white tracking-tight">VibeCut Premiere <span class="text-blue-400">AI</span></span>
+        <span class="hidden sm:inline-block ml-2 text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-semibold">Built-In Whisper Speech AI</span>
       </div>
     </div>
 
     <!-- Sequence Settings -->
-    <div class="flex items-center gap-1.5 sm:gap-2 bg-[#1a1b20] px-2 py-1 rounded border border-[#2b2d36]">
+    <div class="flex items-center gap-2 bg-[#1a1b20] px-2.5 py-1 rounded border border-[#2b2d36]">
       <div class="flex items-center gap-1" id="aspectRatioGroup">
         <button data-ratio="16:9" class="ratio-btn active px-2 py-0.5 rounded bg-blue-600 text-white font-semibold">16:9</button>
         <button data-ratio="9:16" class="ratio-btn px-2 py-0.5 rounded text-zinc-400 hover:text-white">9:16</button>
         <button data-ratio="1:1" class="ratio-btn px-2 py-0.5 rounded text-zinc-400 hover:text-white">1:1</button>
       </div>
       <span class="text-[#2b2d36]">|</span>
-      <select id="globalLangSelect" class="bg-transparent text-zinc-200 font-semibold focus:outline-none cursor-pointer">
-        <option value="si-LK" selected class="bg-[#1a1b20]">🇱🇰 සිංහල (Sinhala)</option>
-        <option value="en-US" class="bg-[#1a1b20]">🇺🇸 English (US)</option>
+      <select id="whisperLangSelect" class="bg-transparent text-zinc-200 font-semibold focus:outline-none cursor-pointer">
+        <option value="english" selected class="bg-[#1a1b20]">🇺🇸 English Auto-Subtitles</option>
+        <option value="sinhala" class="bg-[#1a1b20]">🇱🇰 සිංහල (Sinhala Whisper)</option>
       </select>
       <span class="text-[#2b2d36]">|</span>
       <select id="durationSelect" class="bg-transparent text-zinc-200 font-mono focus:outline-none cursor-pointer">
@@ -110,32 +89,28 @@
       </select>
     </div>
 
-    <!-- Action Buttons -->
+    <!-- Actions -->
     <div class="flex items-center gap-2">
-      <button id="openApiKeyModalBtn" class="px-2.5 py-1.5 rounded bg-[#1f2229] hover:bg-[#2a2e38] border border-[#343741] text-zinc-300 font-semibold flex items-center gap-1.5" title="Optional Gemini API Key for Offline Audio AI">
-        <i class="fa-solid fa-key text-amber-400 text-[10px]"></i>
-        <span id="apiKeyStatusBadge" class="hidden md:inline">AI Key</span>
-      </button>
       <button id="unmuteVideoBtn" class="px-2.5 py-1.5 rounded bg-[#1f2229] hover:bg-[#2a2e38] border border-[#343741] text-emerald-400 font-semibold flex items-center gap-1.5">
         <i class="fa-solid fa-volume-high" id="videoAudioIcon"></i>
         <span class="hidden sm:inline" id="videoAudioStatus">Sound On</span>
       </button>
-      <button id="exportBtn" class="px-3.5 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold flex items-center gap-1.5 shadow-lg shadow-blue-600/20 transition">
+      <button id="exportBtn" class="px-3.5 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold flex items-center gap-1.5 shadow transition">
         <i class="fa-solid fa-file-export"></i>
         <span>Export MP4</span>
       </button>
     </div>
   </header>
 
-  <!-- UPPER WORKSPACE -->
+  <!-- WORKSPACE -->
   <div class="flex-1 flex flex-col lg:flex-row overflow-hidden min-h-0">
 
-    <!-- LEFT PANEL: LIVE VOICE CAPTIONS & BROADCAST TEMPLATES -->
-    <aside class="w-full lg:w-[350px] xl:w-[385px] nle-panel border-t-0 border-l-0 flex flex-col shrink-0">
+    <!-- LEFT PANEL: DIRECT VIDEO AUDIO-TO-SUBTITLE ENGINE -->
+    <aside class="w-full lg:w-[365px] xl:w-[395px] nle-panel border-t-0 border-l-0 flex flex-col shrink-0">
       <div class="nle-header px-2 py-1.5 flex items-center gap-1">
         <button data-lefttab="captions" class="left-tab active px-2.5 py-1 rounded bg-[#262932] text-blue-400 font-bold flex items-center gap-1.5">
           <i class="fa-solid fa-closed-captioning"></i>
-          <span>Voice Captions</span>
+          <span>Auto Voice Subtitles</span>
         </button>
         <button data-lefttab="templates" class="left-tab px-2.5 py-1 rounded text-zinc-400 hover:text-white font-semibold flex items-center gap-1.5">
           <i class="fa-solid fa-film"></i>
@@ -143,65 +118,59 @@
         </button>
         <button data-lefttab="media" class="left-tab px-2.5 py-1 rounded text-zinc-400 hover:text-white font-semibold flex items-center gap-1.5">
           <i class="fa-solid fa-music"></i>
-          <span>Audio & Media</span>
+          <span>Audio</span>
         </button>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-3 space-y-3 max-h-[380px] lg:max-h-none">
-        <!-- TAB 1: VOICE CAPTIONS -->
+      <div class="flex-1 overflow-y-auto p-3 space-y-3 max-h-[390px] lg:max-h-none">
+        <!-- TAB 1: DIRECT VIDEO VOICE EXTRACTION -->
         <div id="leftpanel-captions" class="left-panel space-y-3">
-          <!-- Step 1: Import Video -->
           <div class="bg-[#141519] p-2.5 rounded border border-[#2b2d36] space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-zinc-200">1. Import Video / Photos</span>
+              <span class="font-bold text-zinc-200">1. Upload Video File</span>
               <span id="loadedVideoTag" class="text-[10px] text-zinc-400 font-mono">No Clip</span>
             </div>
             <label class="w-full py-2 px-3 rounded bg-[#1f2229] hover:bg-[#282c36] border border-dashed border-blue-500/50 text-blue-400 font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
               <i class="fa-solid fa-file-video"></i>
-              <span id="uploadLabelText">Select Video (MP4, MOV, WebM)</span>
+              <span id="uploadLabelText">Choose Video (MP4, MOV, WebM)</span>
               <input type="file" id="mainVideoInput" accept="video/*,image/*" multiple class="hidden">
             </label>
           </div>
 
-          <!-- Step 2: Live Voice-to-Caption Sync -->
+          <!-- Whisper AI Direct Video Audio Transcriber -->
           <div class="bg-[#141519] p-2.5 rounded border border-blue-500/40 space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-bold text-white flex items-center gap-1.5">
-                <i class="fa-solid fa-microphone-lines text-rose-500"></i>
-                <span>2. Voice-to-Caption Sync</span>
+                <i class="fa-solid fa-wand-magic-sparkles text-cyan-400"></i>
+                <span>2. Extract Voice & Add Subtitles</span>
               </span>
-              <span id="httpsStatusBadge" class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 font-bold">READY</span>
+              <span class="text-[9px] px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 font-bold">NO API KEY</span>
             </div>
             <p class="text-[11px] text-zinc-400 leading-relaxed">
-              <strong>Start Live Voice Sync</strong> ඔබා කතා කරන්න හෝ වීඩියෝවේ හඬ ඇසෙන්නට සලස්වන්න. සිංහල හා English වචන තත්පරයටම match වී captions වැටේ.
+              Mic එකක් නැතුව, ඔබ Upload කළ වීඩියෝවේ <strong>ඇතුළත කතා කරන කටහඬ (Audio Track) කෙලින්ම අරගෙන</strong> ඒ තත්පරයටම වීඩියෝව යටින් Captions ලියවේ.
             </p>
 
-            <button id="liveVoiceSyncBtn" class="w-full py-2.5 rounded bg-rose-600 hover:bg-rose-500 text-white font-bold flex items-center justify-center gap-2 shadow transition">
-              <i class="fa-solid fa-circle-dot"></i>
-              <span id="liveVoiceBtnText">Start Live Voice Sync (සිංහල / Eng)</span>
+            <button id="whisperTranscribeBtn" class="w-full py-2.5 rounded bg-gradient-to-r from-blue-600 to-cyan-600 hover:opacity-95 text-white font-bold flex items-center justify-center gap-2 shadow transition">
+              <i class="fa-solid fa-ear-listen"></i>
+              <span id="whisperBtnLabel">Generate Subtitles from Video Voice</span>
             </button>
 
-            <div id="liveInterimBox" class="hidden bg-black/70 border border-blue-500/40 rounded p-2 text-[11px] text-cyan-300 font-medium">
-              <span class="text-zinc-500 block text-[9px] uppercase">Listening Live:</span>
-              <span id="liveInterimText">...</span>
-            </div>
-
-            <div class="grid grid-cols-2 gap-1.5 pt-1">
-              <button id="autoDetectVoiceSlotsBtn" class="py-1.5 px-2 rounded bg-[#1f2229] hover:bg-[#2a2e38] border border-[#343741] text-zinc-200 text-[11px] font-semibold flex items-center justify-center gap-1">
-                <i class="fa-solid fa-waveform text-cyan-400"></i>
-                <span>Auto Voice Slots</span>
-              </button>
-              <button id="aiAudioTranscribeBtn" class="py-1.5 px-2 rounded bg-[#1f2229] hover:bg-[#2a2e38] border border-[#343741] text-zinc-200 text-[11px] font-semibold flex items-center justify-center gap-1">
-                <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i>
-                <span>AI Audio Sync</span>
-              </button>
+            <!-- AI Progress Bar -->
+            <div id="whisperProgressBox" class="hidden space-y-1 pt-1">
+              <div class="flex justify-between text-[10px]">
+                <span id="whisperStatusText" class="text-cyan-300 font-semibold">Loading Speech AI Model...</span>
+                <span id="whisperPctText" class="text-white font-mono">0%</span>
+              </div>
+              <div class="w-full h-2 bg-[#0d0e11] rounded overflow-hidden border border-[#2b2d36]">
+                <div id="whisperProgressBar" class="h-full bg-cyan-500 w-0 transition-all duration-200"></div>
+              </div>
             </div>
           </div>
 
           <!-- Caption Track List -->
           <div class="space-y-1.5">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-zinc-300">Caption Track C1 (<span id="captionCountBadge">2</span>)</span>
+              <span class="font-bold text-zinc-300">Subtitles Track C1 (<span id="captionCountBadge">2</span>)</span>
               <div class="flex items-center gap-1">
                 <label class="px-2 py-0.5 rounded bg-[#1f2229] hover:bg-[#2a2e38] border border-[#343741] text-zinc-300 text-[10px] cursor-pointer">
                   + .SRT
@@ -211,7 +180,7 @@
                 <button id="clearCaptionsBtn" class="px-2 py-0.5 rounded bg-rose-500/15 text-rose-400 text-[10px]">Clear</button>
               </div>
             </div>
-            <div id="captionEditorList" class="space-y-1.5 max-h-[220px] overflow-y-auto pr-1"></div>
+            <div id="captionEditorList" class="space-y-1.5 max-h-[240px] overflow-y-auto pr-1"></div>
           </div>
         </div>
 
@@ -220,7 +189,7 @@
           <div class="flex items-center justify-between">
             <span class="font-bold text-zinc-200">Broadcast Motion Templates</span>
             <select id="tplCatFilter" class="bg-[#141519] border border-[#2b2d36] rounded px-2 py-0.5 text-[11px] text-zinc-300">
-              <option value="All">All Styles (16)</option>
+              <option value="All">All Styles (12)</option>
               <option value="Ads">Commercial Ads</option>
               <option value="Shorts">Viral Shorts</option>
               <option value="Reviews">Tech Reviews</option>
@@ -230,15 +199,8 @@
           <div id="broadcastTemplateGrid" class="grid grid-cols-2 gap-2"></div>
         </div>
 
-        <!-- TAB 3: AUDIO & MEDIA MIXER -->
+        <!-- TAB 3: AUDIO MIXER -->
         <div id="leftpanel-media" class="left-panel hidden space-y-3">
-          <div class="bg-[#141519] p-2.5 rounded border border-[#2b2d36] space-y-2">
-            <span class="font-bold text-zinc-200 block">Project Bin Assets</span>
-            <div id="projectBinList" class="space-y-1.5 text-[11px] text-zinc-400">
-              <p>No media imported yet.</p>
-            </div>
-          </div>
-
           <div class="bg-[#141519] p-2.5 rounded border border-[#2b2d36] space-y-2">
             <span class="font-bold text-zinc-200 block">Background Music Track (A2)</span>
             <label class="w-full py-1.5 px-2.5 rounded bg-[#1f2229] hover:bg-[#2a2e38] border border-[#343741] text-zinc-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
@@ -251,7 +213,6 @@
               <span id="v1VolText" class="text-emerald-400 font-mono">100%</span>
             </div>
             <input type="range" id="v1VolSlider" min="0" max="100" value="100" class="w-full">
-
             <div class="flex justify-between text-[11px]">
               <span class="text-zinc-400">Music Vol (A2)</span>
               <span id="a2VolText" class="text-blue-400 font-mono">35%</span>
@@ -266,12 +227,12 @@
     <main class="flex-1 flex flex-col bg-[#121316] min-w-0">
       <div class="nle-header px-3 py-1.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <span class="font-bold text-blue-400">Program: Sequence 01</span>
+          <span class="font-bold text-blue-400">Program Monitor</span>
           <span id="monitorResTag" class="hidden sm:inline text-[10px] font-mono text-zinc-400 bg-[#1f2229] px-2 py-0.5 rounded">1280×720 • 30fps</span>
         </div>
         <label class="flex items-center gap-1.5 text-[11px] text-zinc-300 cursor-pointer">
-          <input type="checkbox" id="cleanMonitorToggle" class="accent-blue-500">
-          <span>Captions Only (Hide Overlays)</span>
+          <input type="checkbox" id="cleanMonitorToggle" checked class="accent-blue-500">
+          <span>Subtitles Only (Clean Video)</span>
         </label>
       </div>
 
@@ -279,102 +240,70 @@
         <canvas id="programCanvas" class="max-w-full max-h-[50vh] lg:max-h-full shadow-2xl border border-[#2b2d36] bg-black"></canvas>
       </div>
 
-      <!-- Transport Controls -->
       <div class="h-10 bg-[#16171c] border-t border-[#2b2d36] px-4 flex items-center justify-between shrink-0">
         <span id="timecodeDisplay" class="font-mono text-blue-400 font-bold text-xs">00:00:00:00</span>
-
         <div class="flex items-center gap-2">
-          <button id="stepBackBtn" class="w-7 h-7 rounded hover:bg-[#252830] text-zinc-300 flex items-center justify-center" title="-5s">
-            <i class="fa-solid fa-backward-step"></i>
-          </button>
-          <button id="playPauseBtn" class="w-8 h-8 rounded bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow">
-            <i class="fa-solid fa-play" id="playIcon"></i>
-          </button>
-          <button id="stepFwdBtn" class="w-7 h-7 rounded hover:bg-[#252830] text-zinc-300 flex items-center justify-center" title="+5s">
-            <i class="fa-solid fa-forward-step"></i>
-          </button>
+          <button id="stepBackBtn" class="w-7 h-7 rounded hover:bg-[#252830] text-zinc-300 flex items-center justify-center"><i class="fa-solid fa-backward-step"></i></button>
+          <button id="playPauseBtn" class="w-8 h-8 rounded bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center shadow"><i class="fa-solid fa-play" id="playIcon"></i></button>
+          <button id="stepFwdBtn" class="w-7 h-7 rounded hover:bg-[#252830] text-zinc-300 flex items-center justify-center"><i class="fa-solid fa-forward-step"></i></button>
         </div>
-
         <span id="totalDurationDisplay" class="font-mono text-zinc-400 text-xs">00:00:15:00</span>
       </div>
     </main>
 
-    <!-- RIGHT PANEL: ESSENTIAL GRAPHICS -->
+    <!-- RIGHT PANEL: SUBTITLE & GRAPHICS INSPECTOR -->
     <aside class="w-full lg:w-[290px] xl:w-[310px] nle-panel border-t-0 border-r-0 flex flex-col shrink-0">
       <div class="nle-header px-3 py-1.5 flex items-center justify-between">
-        <span class="font-bold text-zinc-200"><i class="fa-solid fa-sliders text-blue-400 mr-1.5"></i>Essential Graphics</span>
-        <span id="activeLayoutBadge" class="text-[10px] text-blue-400 font-semibold">broadcastLower</span>
+        <span class="font-bold text-zinc-200"><i class="fa-solid fa-sliders text-blue-400 mr-1.5"></i>Subtitle & Graphics</span>
       </div>
 
       <div class="flex-1 overflow-y-auto p-3 space-y-3 max-h-[300px] lg:max-h-none">
         <div class="bg-[#141519] p-2.5 rounded border border-[#2b2d36] space-y-2">
-          <span class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">Graphic Layer Text</span>
-          <div>
-            <label class="text-[10px] text-zinc-400 block mb-0.5">Top Ticker / Category Tag</label>
-            <input type="text" id="gfxTagInput" class="w-full bg-[#1d1f26] border border-[#2f323d] rounded px-2 py-1 text-white focus:border-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="text-[10px] text-zinc-400 block mb-0.5">Main Broadcast Title</label>
-            <input type="text" id="gfxTitleInput" class="w-full bg-[#1d1f26] border border-[#2f323d] rounded px-2 py-1 text-white focus:border-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="text-[10px] text-zinc-400 block mb-0.5">Lower-Third Subtitle / Specs</label>
-            <input type="text" id="gfxSubInput" class="w-full bg-[#1d1f26] border border-[#2f323d] rounded px-2 py-1 text-white focus:border-blue-500 focus:outline-none">
-          </div>
-          <div>
-            <label class="text-[10px] text-zinc-400 block mb-0.5">Callout Badge / Score / Price</label>
-            <input type="text" id="gfxCtaInput" class="w-full bg-[#1d1f26] border border-[#2f323d] rounded px-2 py-1 text-white focus:border-blue-500 focus:outline-none">
-          </div>
-        </div>
-
-        <div class="bg-[#141519] p-2.5 rounded border border-[#2b2d36] space-y-2">
-          <span class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">Subtitle Track Style</span>
+          <span class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">Bottom Subtitle Style</span>
           <div class="grid grid-cols-3 gap-1">
-            <button data-capstyle="broadcast" class="capstyle-btn py-1 rounded bg-blue-600 text-white text-[10px] font-bold">Broadcast</button>
+            <button data-capstyle="broadcast" class="capstyle-btn py-1 rounded bg-blue-600 text-white text-[10px] font-bold">Box Bar</button>
             <button data-capstyle="pop" class="capstyle-btn py-1 rounded bg-[#1d1f26] text-zinc-400 text-[10px] font-bold">Viral Pop</button>
-            <button data-capstyle="cinema" class="capstyle-btn py-1 rounded bg-[#1d1f26] text-zinc-400 text-[10px] font-bold">Cinema</button>
+            <button data-capstyle="cinema" class="capstyle-btn py-1 rounded bg-[#1d1f26] text-zinc-400 text-[10px] font-bold">Outline</button>
           </div>
-
           <div class="pt-1">
             <div class="flex justify-between text-[10px] text-zinc-400">
-              <span>Caption Size</span>
+              <span>Subtitle Font Size</span>
               <span id="capSizeVal" class="text-blue-400 font-mono">100%</span>
             </div>
             <input type="range" id="capSizeSlider" min="70" max="150" value="100" class="w-full">
           </div>
-
           <div>
             <div class="flex justify-between text-[10px] text-zinc-400">
-              <span>Vertical Position</span>
-              <span id="capYVal" class="text-blue-400 font-mono">84%</span>
+              <span>Bottom Position</span>
+              <span id="capYVal" class="text-blue-400 font-mono">86%</span>
             </div>
-            <input type="range" id="capYSlider" min="15" max="92" value="84" class="w-full">
+            <input type="range" id="capYSlider" min="15" max="93" value="86" class="w-full">
+          </div>
+          <div class="flex items-center justify-between text-[11px] pt-1">
+            <span class="text-zinc-400">Accent Color</span>
+            <input type="color" id="accentPicker" value="#2563eb" class="w-6 h-6 bg-transparent border-0 cursor-pointer">
           </div>
         </div>
 
         <div class="bg-[#141519] p-2.5 rounded border border-[#2b2d36] space-y-2">
-          <span class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">Color & Frame Grade</span>
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-zinc-400">Brand Accent</span>
-            <input type="color" id="accentPicker" value="#2563eb" class="w-6 h-6 bg-transparent border-0 cursor-pointer">
-          </div>
-          <div class="flex items-center justify-between text-[11px]">
-            <span class="text-zinc-400">Cinema Vignette</span>
-            <input type="range" id="vignetteSlider" min="0" max="80" value="25" class="w-28">
-          </div>
+          <span class="text-[11px] font-bold text-zinc-300 uppercase tracking-wider block">Overlay Banner Text</span>
+          <input type="text" id="gfxTagInput" placeholder="Top Tag" class="w-full bg-[#1d1f26] border border-[#2f323d] rounded px-2 py-1 text-white">
+          <input type="text" id="gfxTitleInput" placeholder="Main Title" class="w-full bg-[#1d1f26] border border-[#2f323d] rounded px-2 py-1 text-white">
+          <input type="text" id="gfxSubInput" placeholder="Subtitle" class="w-full bg-[#1d1f26] border border-[#2f323d] rounded px-2 py-1 text-white">
+          <input type="text" id="gfxCtaInput" placeholder="Badge / CTA" class="w-full bg-[#1d1f26] border border-[#2f323d] rounded px-2 py-1 text-white">
         </div>
       </div>
     </aside>
   </div>
 
-  <!-- MULTI-TRACK TIMELINE -->
-  <section class="h-40 bg-[#16171c] border-t border-[#2b2d36] flex flex-col shrink-0">
+  <!-- NLE TIMELINE -->
+  <section class="h-36 bg-[#16171c] border-t border-[#2b2d36] flex flex-col shrink-0">
     <div class="h-7 bg-[#121316] border-b border-[#2b2d36] flex items-center">
       <div class="w-24 sm:w-28 px-2.5 border-r border-[#2b2d36] font-mono text-[10px] text-zinc-400 flex items-center justify-between shrink-0">
         <span>TIMELINE</span>
         <span class="text-blue-400">NLE</span>
       </div>
-      <div class="flex-1 px-2 relative flex items-center timeline-ruler h-full">
+      <div class="flex-1 px-2 relative flex items-center h-full">
         <input type="range" id="nleScrubber" min="0" max="10000" value="0" class="w-full z-10">
       </div>
     </div>
@@ -382,22 +311,10 @@
     <div class="flex-1 overflow-y-auto divide-y divide-[#23252e]">
       <div class="h-8 flex items-center">
         <div class="w-24 sm:w-28 px-2.5 h-full bg-[#1a1b20] border-r border-[#2b2d36] flex items-center justify-between text-[10px] font-bold text-amber-400 shrink-0">
-          <span>C1 Captions</span>
-          <i class="fa-solid fa-eye"></i>
+          <span>C1 Subtitles</span>
+          <i class="fa-solid fa-closed-captioning"></i>
         </div>
         <div id="timelineTrackC1" class="flex-1 h-full bg-[#131418] relative overflow-hidden px-1 py-1"></div>
-      </div>
-
-      <div class="h-8 flex items-center">
-        <div class="w-24 sm:w-28 px-2.5 h-full bg-[#1a1b20] border-r border-[#2b2d36] flex items-center justify-between text-[10px] font-bold text-purple-400 shrink-0">
-          <span>V2 Graphics</span>
-          <i class="fa-solid fa-layer-group"></i>
-        </div>
-        <div class="flex-1 h-full bg-[#131418] p-1">
-          <div id="timelineGfxBlock" class="h-full w-full rounded bg-purple-600/30 border border-purple-500/60 px-2 flex items-center text-[10px] font-semibold text-purple-200 truncate">
-            Broadcast Lower-Third & Frame Overlay
-          </div>
-        </div>
       </div>
 
       <div class="h-8 flex items-center">
@@ -407,57 +324,40 @@
         </div>
         <div class="flex-1 h-full bg-[#131418] p-1">
           <div id="timelineVideoBlock" class="h-full w-full rounded bg-blue-600/30 border border-blue-500/60 px-2 flex items-center text-[10px] font-semibold text-blue-200 truncate">
-            Import Video Clip (Supports up to 40 Mins)
+            Upload Video Clip to Auto-Generate Bottom Voice Subtitles
           </div>
         </div>
       </div>
 
       <div class="h-8 flex items-center">
         <div class="w-24 sm:w-28 px-2.5 h-full bg-[#1a1b20] border-r border-[#2b2d36] flex items-center justify-between text-[10px] font-bold text-emerald-400 shrink-0">
-          <span>A1 Audio</span>
+          <span>A1 Voice</span>
           <i class="fa-solid fa-wave-square"></i>
         </div>
         <div class="flex-1 h-full bg-[#131418] p-1">
-          <div id="timelineAudioBlock" class="h-full w-full rounded bg-emerald-600/25 border border-emerald-500/50 px-2 flex items-center text-[10px] font-semibold text-emerald-200 truncate">
-            Original Stereo Voice Track + Master Mix
+          <div class="h-full w-full rounded bg-emerald-600/25 border border-emerald-500/50 px-2 flex items-center text-[10px] font-semibold text-emerald-200 truncate">
+            Original Video Audio Track + Master Mix
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- OPTIONAL GEMINI API KEY MODAL -->
-  <div id="apiKeyModal" class="fixed inset-0 bg-black/80 z-50 hidden items-center justify-center p-4">
-    <div class="bg-[#1a1b20] border border-[#2b2d36] rounded-lg max-w-md w-full p-5 space-y-4">
-      <div class="flex items-center justify-between border-b border-[#2b2d36] pb-2">
-        <h3 class="font-bold text-sm text-white">Gemini API Key (Optional)</h3>
-        <button id="closeApiModalBtn" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <p class="text-[11px] text-zinc-400 leading-relaxed">
-        <strong>Start Live Voice Sync</strong> සඳහා API Key එකක් අවශ්‍ය නැත. ඔබට AI Audio Sync button එක හරහා offline file transcribe කරගැනීමට අවශ්‍ය නම් පමණක් ඔබේ නොමිලේ ලබාගත් Gemini API Key එක මෙහි ඇතුළත් කරන්න.
-      </p>
-      <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy..." class="w-full bg-[#111215] border border-[#2b2d36] rounded px-3 py-2 text-xs text-white focus:border-blue-500 focus:outline-none">
-      <div class="flex justify-end gap-2">
-        <button id="saveApiKeyBtn" class="px-4 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold">Save Key</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MP4 EXPORT MODAL -->
+  <!-- EXPORT MODAL -->
   <div id="exportModal" class="fixed inset-0 bg-black/85 z-50 hidden items-center justify-center p-4">
     <div class="bg-[#1a1b20] border border-[#2b2d36] rounded-lg max-w-md w-full p-5 space-y-4 text-center">
       <div class="w-12 h-12 rounded bg-blue-600/20 border border-blue-500/40 text-blue-400 flex items-center justify-center mx-auto text-lg">
         <i class="fa-solid fa-film fa-spin" id="exportSpinner"></i>
       </div>
       <div>
-        <h3 class="font-bold text-base text-white" id="exportTitle">Encoding Broadcast MP4...</h3>
-        <p class="text-[11px] text-zinc-400 mt-1" id="exportSub">Rendering 30fps video, synced captions & stereo audio track.</p>
+        <h3 class="font-bold text-base text-white" id="exportTitle">Encoding MP4 with Subtitles...</h3>
+        <p class="text-[11px] text-zinc-400 mt-1" id="exportSub">Burning voice-synced captions & audio into MP4.</p>
       </div>
       <div class="w-full h-2.5 bg-[#111215] rounded overflow-hidden border border-[#2b2d36]">
         <div id="exportBar" class="h-full bg-blue-600 w-0 transition-all duration-150"></div>
       </div>
       <div class="flex justify-between text-[11px] font-mono">
-        <span class="text-zinc-400">MP4 Container</span>
+        <span class="text-zinc-400">MP4 Video</span>
         <span class="text-blue-400 font-bold" id="exportPct">0%</span>
       </div>
       <div id="exportDoneBtns" class="hidden flex gap-2 pt-2">
@@ -471,32 +371,24 @@
   </div>
 
   <!-- TOAST -->
-  <div id="toast" class="fixed bottom-44 right-4 bg-[#1f2229] border border-blue-500/50 text-white px-3.5 py-2 rounded shadow-xl text-xs font-semibold opacity-0 pointer-events-none transition-all duration-200 z-50"></div>
+  <div id="toast" class="fixed bottom-40 right-4 bg-[#1f2229] border border-blue-500/50 text-white px-3.5 py-2 rounded shadow-xl text-xs font-semibold opacity-0 pointer-events-none transition-all duration-200 z-50"></div>
 
   <audio id="bgMusicPlayer" loop crossorigin="anonymous" class="hidden"></audio>
 
-  <script>
+  <script type="module">
+    import { pipeline, env } from 'https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2';
+    env.allowLocalModels = false;
+
     const BROADCAST_TEMPLATES = [
-      { id: 'ad-broadcast', name: 'Broadcast Commercial', cat: 'Ads', style: 'broadcastLower', tag: 'SPECIAL LAUNCH OFFER', title: 'NEXT-GEN SMART SERIES', sub: 'Islandwide Delivery • 2-Year Warranty', cta: 'ORDER NOW • 40% OFF', accent: '#2563eb' },
-      { id: 'ad-sinhala-pro', name: 'සිංහල TV Commercial', cat: 'Ads', style: 'broadcastLower', tag: 'විශේෂ ප්‍රවර්ධන දීමනාව', title: 'අදම ඔබේ ඇණවුම වෙන්කරගන්න', sub: 'දිවයින පුරා නොමිලේ බෙදාහැරීම සහිතයි', cta: 'දැන්ම අමතන්න', accent: '#10b981' },
-      { id: 'ad-luxury', name: 'Luxury Editorial Suite', cat: 'Ads', style: 'cinemaFrame', tag: 'EXCLUSIVE EDITION 2026', title: 'CRAFTED FOR PERFECTION', sub: 'Limited Stock Available Worldwide', cta: 'DISCOVER MORE', accent: '#eab308' },
-      { id: 'ad-flash', name: 'Flash Deal Breaking Bar', cat: 'Ads', style: 'breakingBar', tag: 'FLASH SALE LIVE', title: 'MEGA DISCOUNT WEEKEND', sub: 'Use Code: VIP2026 at Checkout', cta: 'SAVE RS. 15,000/-', accent: '#ef4444' },
-      { id: 'sh-viral-top', name: 'Pro Creator Top-Header', cat: 'Shorts', style: 'creatorHeader', tag: 'MUST WATCH 🔥', title: 'මේ රහස ඔබ දැනගෙන හිටියද?', sub: 'Watch till the end for the full reveal', cta: '@CREATOR.PRO', accent: '#06b6d4' },
-      { id: 'sh-podcast', name: 'Studio Podcast Clip', cat: 'Shorts', style: 'broadcastLower', tag: 'PODCAST HIGHLIGHTS • EP 42', title: 'THE SECRET TO FAST GROWTH', sub: 'Full 40-minute episode out now', cta: 'SUBSCRIBE 🔔', accent: '#8b5cf6' },
-      { id: 'sh-breaking', name: 'Viral News / Trend Alert', cat: 'Shorts', style: 'breakingBar', tag: 'TRENDING UPDATE', title: 'BIGGEST TECH UPDATE OF 2026', sub: 'Everything you need to know in 60s', cta: 'SHARE NOW', accent: '#f97316' },
-      { id: 'sh-clean-sub', name: 'Clean Creator Subtitles', cat: 'Shorts', style: 'minimalHud', tag: 'PRO REEL', title: 'DAILY MOTIVATION & FOCUS', sub: 'Keep pushing forward every single day', cta: 'SAVE THIS', accent: '#22c55e' },
-      { id: 'rev-dxo', name: 'Pro Tech Lab HUD', cat: 'Reviews', style: 'techHud', tag: 'IN-DEPTH HARDWARE REVIEW', title: 'CAMERA, DISPLAY & BATTERY TEST', sub: '4K 120fps ProRes • 5000mAh • Titanium', cta: 'SCORE: 9.6 / 10', accent: '#0ea5e9' },
-      { id: 'rev-sinhala', name: 'සිංහල Tech Review Pro', cat: 'Reviews', style: 'techHud', tag: 'සිංහල FULL REVIEW', title: 'ගන්න කලින් අනිවාර්යයෙන් බලන්න', sub: 'කැමරාව, බැටරිය සහ මිල පිළිබඳ සම්පූර්ණ විස්තරය', cta: 'RATING: 9.4 / 10', accent: '#38bdf8' },
-      { id: 'rev-verdict', name: 'Studio Verdict Card', cat: 'Reviews', style: 'broadcastLower', tag: 'FINAL VERDICT', title: 'WORTH THE UPGRADE IN 2026?', sub: 'Pros, Cons & Real-World Performance', cta: 'EDITOR’S CHOICE', accent: '#10b981' },
-      { id: 'rev-unbox', name: 'First Look & Specs', cat: 'Reviews', style: 'minimalHud', tag: 'UNBOXING & HANDS-ON', title: 'INSIDE THE RETAIL BOX', sub: 'Build quality & benchmark comparison', cta: '4K HDR', accent: '#a855f7' },
-      { id: 'vlog-anamorphic', name: 'Anamorphic 2.39:1 Film', cat: 'Vlogs', style: 'cinemaFrame', tag: 'TRAVEL FILM • EPISODE 01', title: 'EXPLORING ELLA & HIGHLANDS', sub: 'Shot on Cinema Line • Color Graded', cta: '📍 SRI LANKA', accent: '#38bdf8' },
-      { id: 'vlog-doc', name: 'Netflix-Style Documentary', cat: 'Vlogs', style: 'broadcastLower', tag: 'ORIGINAL DOCUMENTARY', title: 'STORIES BEYOND THE HORIZON', sub: 'A cinematic journey through culture', cta: 'CHAPTER I', accent: '#eab308' },
-      { id: 'vlog-rec', name: 'Cinema Camera Viewfinder', cat: 'Vlogs', style: 'viewfinderHud', tag: 'RAW 4K 60FPS', title: 'A DAY IN MY STUDIO LIFE', sub: 'Behind the scenes & editing workflow', cta: 'ISO 800 • 1/120', accent: '#ef4444' },
-      { id: 'vlog-sinhala', name: 'සිංහල Travel Diary', cat: 'Vlogs', style: 'cinemaFrame', tag: 'සිංහල TRAVEL VLOG', title: 'ලස්සනම සංචාරක අත්දැකීමක්', sub: 'සම්පූර්ණ ගමන් විස්තරය නරඹන්න', cta: '📍 SRI LANKA', accent: '#22d3ee' }
+      { id: 'ad-broadcast', name: 'Broadcast Commercial', cat: 'Ads', style: 'broadcastLower', tag: 'SPECIAL LAUNCH OFFER', title: 'NEXT-GEN SMART SERIES', sub: 'Islandwide Delivery • 2-Year Warranty', cta: 'ORDER NOW', accent: '#2563eb' },
+      { id: 'ad-sinhala-pro', name: 'සිංහල TV Commercial', cat: 'Ads', style: 'broadcastLower', tag: 'විශේෂ ප්‍රවර්ධන දීමනාව', title: 'අදම ඔබේ ඇණවුම වෙන්කරගන්න', sub: 'දිවයින පුරා නොමිලේ බෙදාහැරීම', cta: 'දැන්ම අමතන්න', accent: '#10b981' },
+      { id: 'sh-viral-top', name: 'Creator Top-Header', cat: 'Shorts', style: 'creatorHeader', tag: 'MUST WATCH 🔥', title: 'මේ රහස ඔබ දැනගෙන හිටියද?', sub: 'Watch till the end', cta: '@CREATOR', accent: '#06b6d4' },
+      { id: 'rev-dxo', name: 'Pro Tech Lab HUD', cat: 'Reviews', style: 'techHud', tag: 'HARDWARE REVIEW', title: 'CAMERA & BATTERY TEST', sub: '4K 120fps • 5000mAh', cta: '9.6 / 10', accent: '#0ea5e9' },
+      { id: 'vlog-anamorphic', name: 'Anamorphic 2.39:1 Film', cat: 'Vlogs', style: 'cinemaFrame', tag: 'TRAVEL FILM • EP 01', title: 'EXPLORING ELLA', sub: 'Color Graded 4K', cta: '📍 SRI LANKA', accent: '#38bdf8' },
+      { id: 'vlog-rec', name: 'Cinema Viewfinder', cat: 'Vlogs', style: 'viewfinderHud', tag: 'RAW 4K 60FPS', title: 'STUDIO VLOG', sub: 'Behind the scenes', cta: 'ISO 800', accent: '#ef4444' }
     ];
 
     const state = {
-      geminiApiKey: localStorage.getItem('vibecut_gemini_key') || '',
       activeTplId: 'ad-broadcast',
       tplFilter: 'All',
       aspectRatio: '16:9',
@@ -504,20 +396,19 @@
       currentTime: 0,
       isPlaying: false,
       isExporting: false,
-      cleanMonitor: false,
+      cleanMonitor: true, // Default ON so bottom voice subtitles are crystal clear!
       gfxStyle: 'broadcastLower',
       gfxTag: BROADCAST_TEMPLATES[0].tag,
       gfxTitle: BROADCAST_TEMPLATES[0].title,
       gfxSub: BROADCAST_TEMPLATES[0].sub,
       gfxCta: BROADCAST_TEMPLATES[0].cta,
       accentColor: BROADCAST_TEMPLATES[0].accent,
-      vignette: 0.25,
       captionStyle: 'broadcast',
       capScale: 100,
-      capY: 84,
+      capY: 86,
       captions: [
-        { id: 1, start: 0.2, end: 4.5, text: 'Import your video & click Start Live Voice Sync!' },
-        { id: 2, start: 4.6, end: 9.5, text: 'සිංහල හා English කටහඬට තත්පරයටම match වී captions වැටේ.' }
+        { id: 1, start: 0.2, end: 4.5, text: 'Upload your video & click "Generate Subtitles from Video Voice"!' },
+        { id: 2, start: 4.6, end: 9.5, text: 'වීඩියෝවේ කතා කරන වචන ඒ තත්පරයටම යටින් වැටේ.' }
       ],
       mediaItems: [],
       videoMuted: false,
@@ -534,6 +425,7 @@
     let masterGain = null;
     let audioDest = null;
     const wiredVideos = new WeakSet();
+    let whisperTranscriber = null;
 
     function ensureAudioMixer() {
       if (!audioCtx) {
@@ -577,253 +469,133 @@
     function updateSequenceResolution() {
       const tag = document.getElementById('monitorResTag');
       if (state.aspectRatio === '16:9') {
-        canvas.width = 1280;
-        canvas.height = 720;
+        canvas.width = 1280; canvas.height = 720;
         tag.textContent = '1280×720 (16:9 HD) • 30fps';
       } else if (state.aspectRatio === '9:16') {
-        canvas.width = 720;
-        canvas.height = 1280;
+        canvas.width = 720; canvas.height = 1280;
         tag.textContent = '720×1280 (9:16 Vertical) • 30fps';
       } else {
-        canvas.width = 1080;
-        canvas.height = 1080;
+        canvas.width = 1080; canvas.height = 1080;
         tag.textContent = '1080×1080 (1:1 Square) • 30fps';
       }
     }
 
-    // Live Speech-to-Caption Sync (Works seamlessly on GitHub Pages HTTPS!)
-    let speechRec = null;
-    let isLiveSyncActive = false;
-    let currentUtteranceStart = 0;
-
-    function toggleLiveVoiceSync() {
-      if (window.location.protocol === 'file:') {
-        showToast('Please host on GitHub Pages (https://) so browser allows Mic & Voice Sync!');
-        return;
-      }
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        showToast('Please open this page in Google Chrome or Microsoft Edge for Live Voice Sync.');
-        return;
-      }
-
-      const btn = document.getElementById('liveVoiceSyncBtn');
-      const label = document.getElementById('liveVoiceBtnText');
-      const interimBox = document.getElementById('liveInterimBox');
-      const interimText = document.getElementById('liveInterimText');
-
-      if (isLiveSyncActive && speechRec) {
-        speechRec.stop();
-        return;
-      }
-
-      speechRec = new SpeechRecognition();
-      speechRec.lang = document.getElementById('globalLangSelect').value;
-      speechRec.continuous = true;
-      speechRec.interimResults = true;
-
-      speechRec.onstart = () => {
-        isLiveSyncActive = true;
-        currentUtteranceStart = state.currentTime;
-        btn.classList.remove('bg-rose-600');
-        btn.classList.add('bg-emerald-600', 'animate-pulse');
-        label.textContent = 'Listening Live... Click to Stop';
-        interimBox.classList.remove('hidden');
-
-        const vid = state.mediaItems.find(m => m.type === 'video');
-        if (vid && !state.isPlaying) {
-          state.isPlaying = true;
-          updatePlayButton();
-          vid.element.muted = false;
-          vid.element.play().catch(() => {});
-        }
-        showToast(`Live Voice Sync Active (${speechRec.lang})!`);
-      };
-
-      speechRec.onresult = (event) => {
-        let interim = '';
-        for (let i = event.resultIndex; i < event.results.length; i++) {
-          const text = event.results[i][0].transcript.trim();
-          if (event.results[i].isFinal && text) {
-            const endSec = Math.min(state.duration, Math.max(currentUtteranceStart + 1.2, Number(state.currentTime.toFixed(1))));
-            state.captions.push({
-              id: Date.now() + i,
-              start: Number(currentUtteranceStart.toFixed(1)),
-              end: endSec,
-              text
-            });
-            currentUtteranceStart = endSec;
-            state._liveInterimCaption = '';
-            renderCaptionList();
-            renderTimelineTracks();
-          } else if (text) {
-            interim += text + ' ';
-          }
-        }
-        if (interim) {
-          interimText.textContent = interim;
-          state._liveInterimCaption = interim.trim();
-        }
-      };
-
-      speechRec.onerror = (e) => {
-        if (e.error === 'not-allowed') {
-          showToast('Click the Lock icon in the address bar and allow Microphone access!');
-        }
-      };
-
-      speechRec.onend = () => {
-        isLiveSyncActive = false;
-        state._liveInterimCaption = '';
-        btn.classList.add('bg-rose-600');
-        btn.classList.remove('bg-emerald-600', 'animate-pulse');
-        label.textContent = 'Start Live Voice Sync (සිංහල / Eng)';
-        interimBox.classList.add('hidden');
-      };
-
-      speechRec.start();
-    }
-
-    // Automatic Audio Waveform Voice Slot Detector
-    async function detectVoiceSlotsFromVideoAudio() {
+    /**
+     * =========================================================================
+     * IN-BROWSER OPENAI WHISPER SPEECH-TO-TEXT ENGINE
+     * Extracts 16kHz Mono PCM Audio directly from the uploaded video file
+     * and generates exact timestamped subtitles at the bottom of the screen!
+     * =========================================================================
+     */
+    async function extractSubtitlesFromVideoVoice() {
       const videoItem = state.mediaItems.find(m => m.type === 'video' && m.file);
       if (!videoItem) {
-        showToast('Import a video clip first!');
+        showToast('පළමුව Video එකක් Upload කරන්න! (Choose a video file first)');
         return;
       }
 
-      try {
-        showToast('Analyzing video audio waveform for speech segments...');
-        const buf = await videoItem.file.arrayBuffer();
-        const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const audioBuf = await decodeCtx.decodeAudioData(buf);
-        const data = audioBuf.getChannelData(0);
-        const sr = audioBuf.sampleRate;
-        const stepSamples = Math.floor(sr * 0.25);
+      const btn = document.getElementById('whisperTranscribeBtn');
+      const btnLabel = document.getElementById('whisperBtnLabel');
+      const progBox = document.getElementById('whisperProgressBox');
+      const statusTxt = document.getElementById('whisperStatusText');
+      const pctTxt = document.getElementById('whisperPctText');
+      const progBar = document.getElementById('whisperProgressBar');
+      const langChoice = document.getElementById('whisperLangSelect').value;
 
-        const segments = [];
-        let inSpeech = false;
-        let segStart = 0;
-
-        for (let i = 0; i < data.length; i += stepSamples) {
-          let sumSq = 0;
-          const end = Math.min(data.length, i + stepSamples);
-          for (let j = i; j < end; j++) sumSq += data[j] * data[j];
-          const rms = Math.sqrt(sumSq / (end - i));
-          const tSec = i / sr;
-
-          if (rms > 0.025 && !inSpeech) {
-            inSpeech = true;
-            segStart = tSec;
-          } else if ((rms <= 0.025 || (tSec - segStart) >= 4.0) && inSpeech) {
-            if (tSec - segStart >= 0.7) {
-              segments.push({
-                id: Date.now() + segments.length,
-                start: Number(segStart.toFixed(1)),
-                end: Number(tSec.toFixed(1)),
-                text: `[Voice ${segStart.toFixed(1)}s - ${tSec.toFixed(1)}s] Edit caption`
-              });
-            }
-            inSpeech = false;
-          }
-        }
-        await decodeCtx.close();
-
-        if (segments.length > 0) {
-          state.captions = segments;
-          renderCaptionList();
-          renderTimelineTracks();
-          showToast(`Detected ${segments.length} voice segments in video!`);
-        } else {
-          showToast('Quiet audio track — use Start Live Voice Sync.');
-        }
-      } catch (err) {
-        showToast('Could not decode audio track.');
-      }
-    }
-
-    // Optional Gemini API Audio Transcribe
-    async function transcribeWithGeminiKey() {
-      if (!state.geminiApiKey) {
-        document.getElementById('apiKeyModal').classList.remove('hidden');
-        document.getElementById('apiKeyModal').classList.add('flex');
-        return;
-      }
-      const videoItem = state.mediaItems.find(m => m.type === 'video' && m.file);
-      if (!videoItem) {
-        showToast('Import a video file first!');
-        return;
-      }
-
-      const btn = document.getElementById('aiAudioTranscribeBtn');
       btn.disabled = true;
-      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i><span>Transcribing...</span>';
+      btnLabel.textContent = 'Processing Video Voice...';
+      progBox.classList.remove('hidden');
+
+      const setProg = (pct, msg) => {
+        progBar.style.width = `${pct}%`;
+        pctTxt.textContent = `${pct}%`;
+        statusTxt.textContent = msg;
+      };
 
       try {
-        const arrayBuffer = await videoItem.file.arrayBuffer();
-        const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const audioBuffer = await decodeCtx.decodeAudioData(arrayBuffer);
+        setProg(10, 'Decoding audio track from video file...');
+        const arrayBuf = await videoItem.file.arrayBuffer();
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)({ sampleRate: 16000 });
+        const decoded = await audioContext.decodeAudioData(arrayBuf);
 
-        const targetSr = 16000;
-        const maxSec = Math.min(audioBuffer.duration, 300);
-        const outLen = Math.floor(maxSec * targetSr);
-        const ratio = audioBuffer.sampleRate / targetSr;
-        const ch0 = audioBuffer.getChannelData(0);
-        const pcm = new Int16Array(outLen);
-        for (let i = 0; i < outLen; i++) {
-          const s = Math.max(-1, Math.min(1, ch0[Math.floor(i * ratio)] || 0));
-          pcm[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+        // Convert to mono Float32Array at 16000Hz required by Whisper
+        let monoAudio;
+        if (decoded.numberOfChannels === 1) {
+          monoAudio = decoded.getChannelData(0);
+        } else {
+          const ch0 = decoded.getChannelData(0);
+          const ch1 = decoded.getChannelData(1);
+          monoAudio = new Float32Array(ch0.length);
+          for (let i = 0; i < ch0.length; i++) monoAudio[i] = (ch0[i] + ch1[i]) / 2;
+        }
+        await audioContext.close();
+
+        if (!whisperTranscriber) {
+          setProg(25, 'Downloading Whisper AI Speech Model (First time only)...');
+          whisperTranscriber = await pipeline('automatic-speech-recognition', 'Xenova/whisper-small', {
+            progress_callback: (data) => {
+              if (data.status === 'progress' && data.progress) {
+                const p = 25 + Math.round(data.progress * 0.45);
+                setProg(p, `Loading AI Model (${Math.round(data.progress)}%)...`);
+              }
+            }
+          });
         }
 
-        const wavBuf = new ArrayBuffer(44 + pcm.length * 2);
-        const v = new DataView(wavBuf);
-        const ws = (o, str) => { for (let i = 0; i < str.length; i++) v.setUint8(o + i, str.charCodeAt(i)); };
-        ws(0, 'RIFF'); v.setUint32(4, 36 + pcm.length * 2, true); ws(8, 'WAVE'); ws(12, 'fmt ');
-        v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
-        v.setUint32(24, targetSr, true); v.setUint32(28, targetSr * 2, true);
-        v.setUint16(32, 2, true); v.setUint16(34, 16, true); ws(36, 'data'); v.setUint32(40, pcm.length * 2, true);
-        new Uint8Array(wavBuf, 44).set(new Uint8Array(pcm.buffer));
-
-        const bytes = new Uint8Array(wavBuf);
-        let bin = '';
-        for (let i = 0; i < bytes.length; i += 0x8000) {
-          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
-        }
-        const b64Wav = btoa(bin);
-        await decodeCtx.close();
-
-        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${state.geminiApiKey}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            contents: [{
-              parts: [
-                { text: 'Transcribe the exact spoken words in this audio (Sinhala Unicode script if Sinhala, English if English). Return JSON array: [{"start": 0.0, "end": 2.5, "text": "..."}]' },
-                { inlineData: { mimeType: 'audio/wav', data: b64Wav } }
-              ]
-            }],
-            generationConfig: { responseMimeType: 'application/json' }
-          })
+        setProg(75, 'Listening to speech & syncing timestamps...');
+        const output = await whisperTranscriber(monoAudio, {
+          chunk_length_s: 25,
+          stride_length_s: 4,
+          language: langChoice,
+          task: 'transcribe',
+          return_timestamps: true
         });
 
-        const data = await res.json();
-        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          state.captions = parsed.map((c, idx) => ({
-            id: Date.now() + idx,
-            start: Number(c.start) || 0,
-            end: Number(c.end) || 2,
-            text: c.text || ''
-          }));
+        const newCaptions = [];
+        if (output && Array.isArray(output.chunks)) {
+          output.chunks.forEach((chunk, idx) => {
+            const text = (chunk.text || '').trim();
+            if (text && Array.isArray(chunk.timestamp)) {
+              const start = Number((chunk.timestamp[0] ?? idx * 2.5).toFixed(1));
+              const end = Number((chunk.timestamp[1] ?? start + 2.5).toFixed(1));
+              newCaptions.push({
+                id: Date.now() + idx,
+                start,
+                end: Math.max(start + 0.8, end),
+                text
+              });
+            }
+          });
+        } else if (output && output.text) {
+          newCaptions.push({
+            id: Date.now(),
+            start: 0.2,
+            end: Math.min(state.duration, 6.0),
+            text: output.text.trim()
+          });
+        }
+
+        if (newCaptions.length > 0) {
+          state.captions = newCaptions;
+          state.currentTime = 0;
+          videoItem.element.currentTime = 0;
+          state.isPlaying = true;
+          updatePlayButton();
+          videoItem.element.play().catch(() => {});
           renderCaptionList();
           renderTimelineTracks();
-          showToast(`AI Transcribed ${state.captions.length} voice captions!`);
+          setProg(100, `Synced ${newCaptions.length} subtitles to video voice!`);
+          showToast(`සාර්ථකයි! Subtitles ${newCaptions.length}ක් වීඩියෝව යටින් සම්බන්ධ විය!`);
+        } else {
+          setProg(100, 'No clear speech detected in video.');
+          showToast('වීඩියෝවේ කටහඬ පැහැදිලිව හඳුනාගත නොහැකි විය.');
         }
-      } catch (e) {
-        showToast('API Key error. Use Start Live Voice Sync.');
+      } catch (err) {
+        setProg(100, 'Error processing audio.');
+        showToast('Audio processing error — check browser memory or try a shorter clip.');
       } finally {
         btn.disabled = false;
-        btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i><span>AI Audio Sync</span>';
+        btnLabel.textContent = 'Generate Subtitles from Video Voice';
       }
     }
 
@@ -856,9 +628,10 @@
           state.gfxSub = tpl.sub;
           state.gfxCta = tpl.cta;
           state.accentColor = tpl.accent;
+          state.cleanMonitor = false;
+          document.getElementById('cleanMonitorToggle').checked = false;
           syncInspectorInputs();
           renderBroadcastTemplates();
-          renderTimelineTracks();
           showToast(`Applied: ${tpl.name}`);
         });
         grid.appendChild(btn);
@@ -871,7 +644,6 @@
       document.getElementById('gfxSubInput').value = state.gfxSub;
       document.getElementById('gfxCtaInput').value = state.gfxCta;
       document.getElementById('accentPicker').value = state.accentColor;
-      document.getElementById('activeLayoutBadge').textContent = state.gfxStyle;
     }
 
     function renderCaptionList() {
@@ -927,10 +699,6 @@
         block.addEventListener('click', () => seekTo(cap.start));
         c1.appendChild(block);
       });
-
-      document.getElementById('timelineGfxBlock').textContent = state.cleanMonitor
-        ? 'Graphics Hidden (Captions Only)'
-        : `${state.gfxTag} — ${state.gfxTitle}`;
     }
 
     function handleMediaUpload(files) {
@@ -965,9 +733,8 @@
             document.getElementById('loadedVideoTag').textContent = file.name.slice(0, 18);
             document.getElementById('uploadLabelText').textContent = `Loaded: ${file.name.slice(0, 22)}`;
             document.getElementById('timelineVideoBlock').textContent = `${file.name} (${dur}s)`;
-            document.getElementById('projectBinList').innerHTML = `<div class="p-1.5 bg-[#1d1f26] rounded text-white font-semibold truncate"><i class="fa-solid fa-video text-blue-400 mr-1.5"></i>${file.name}</div>`;
             renderTimelineTracks();
-            showToast('Video imported! Click "Start Live Voice Sync" & play.');
+            showToast('Video uploaded! Click "Generate Subtitles from Video Voice" to transcribe.');
           };
 
           state.mediaItems.unshift({ type: 'video', name: file.name, element: vid, file });
@@ -1021,124 +788,39 @@
     function renderBroadcastGraphics(W, H, t) {
       const s = Math.min(W, H) / 720;
       ctx.save();
+      ctx.font = `800 ${Math.round(15 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+      const tagW = ctx.measureText(state.gfxTag).width + 28 * s;
+      ctx.fillStyle = state.accentColor;
+      roundRect(ctx, 36 * s, 34 * s, tagW, 30 * s, 4);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(state.gfxTag, 50 * s, 49 * s);
 
-      ctx.strokeStyle = 'rgba(255,255,255,0.22)';
-      ctx.lineWidth = 2;
-      const m = 24 * s;
-      const bLen = 22 * s;
-      ctx.beginPath();
-      ctx.moveTo(m, m + bLen); ctx.lineTo(m, m); ctx.lineTo(m + bLen, m);
-      ctx.moveTo(W - m - bLen, m); ctx.lineTo(W - m, m); ctx.lineTo(W - m, m + bLen);
-      ctx.stroke();
+      const boxW = Math.min(W - 72 * s, 680 * s);
+      const boxH = 88 * s;
+      const bx = 36 * s;
+      const by = H * 0.58;
+      ctx.fillStyle = 'rgba(12, 14, 20, 0.85)';
+      roundRect(ctx, bx, by, boxW, boxH, 8);
+      ctx.fill();
+      ctx.fillStyle = state.accentColor;
+      ctx.fillRect(bx, by, 7 * s, boxH);
 
-      if (state.gfxStyle === 'broadcastLower') {
-        ctx.font = `800 ${Math.round(15 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
-        const tagW = ctx.measureText(state.gfxTag).width + 28 * s;
-        ctx.fillStyle = state.accentColor;
-        roundRect(ctx, 36 * s, 34 * s, tagW, 30 * s, 4);
-        ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(state.gfxTag, 50 * s, 49 * s);
+      ctx.font = `800 ${Math.round(25 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(state.gfxTitle, bx + 22 * s, by + 30 * s);
 
-        const boxW = Math.min(W - 72 * s, 680 * s);
-        const boxH = 92 * s;
-        const bx = 36 * s;
-        const by = H * 0.62;
-
-        ctx.fillStyle = 'rgba(12, 14, 20, 0.86)';
-        roundRect(ctx, bx, by, boxW, boxH, 8);
-        ctx.fill();
-
-        ctx.fillStyle = state.accentColor;
-        ctx.fillRect(bx, by, 7 * s, boxH);
-
-        ctx.font = `800 ${Math.round(26 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(state.gfxTitle, bx + 22 * s, by + 32 * s);
-
-        ctx.font = `600 ${Math.round(16 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
-        ctx.fillStyle = '#cbd5e1';
-        ctx.fillText(`${state.gfxSub}  •  ${state.gfxCta}`, bx + 22 * s, by + 66 * s);
-      } else if (state.gfxStyle === 'creatorHeader') {
-        const barH = 115 * s;
-        const grad = ctx.createLinearGradient(0, 0, 0, barH + 30 * s);
-        grad.addColorStop(0, 'rgba(9, 10, 15, 0.92)');
-        grad.addColorStop(1, 'rgba(9, 10, 15, 0)');
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, W, barH + 30 * s);
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `800 ${Math.round(15 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
-        ctx.fillStyle = state.accentColor;
-        ctx.fillText(state.gfxTag, W / 2, 34 * s);
-
-        ctx.font = `900 ${Math.round(34 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(state.gfxTitle, W / 2, 74 * s);
-      } else if (state.gfxStyle === 'techHud') {
-        const pad = 32 * s;
-        ctx.fillStyle = 'rgba(10, 14, 22, 0.84)';
-        ctx.strokeStyle = state.accentColor;
-        ctx.lineWidth = 2;
-        roundRect(ctx, pad, pad, W - pad * 2, 96 * s, 8);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textBaseline = 'middle';
-        ctx.font = `700 ${Math.round(14 * s)}px "JetBrains Mono", monospace`;
-        ctx.fillStyle = state.accentColor;
-        ctx.fillText(state.gfxTag, pad + 18 * s, pad + 26 * s);
-
-        ctx.font = `800 ${Math.round(25 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
-        ctx.fillStyle = '#ffffff';
-        ctx.fillText(state.gfxTitle, pad + 18 * s, pad + 56 * s);
-
-        ctx.textAlign = 'right';
-        ctx.font = `800 ${Math.round(18 * s)}px "JetBrains Mono", monospace`;
-        ctx.fillStyle = '#facc15';
-        ctx.fillText(state.gfxCta, W - pad - 18 * s, pad + 56 * s);
-      } else if (state.gfxStyle === 'cinemaFrame') {
-        const barH = H * 0.11;
-        ctx.fillStyle = '#000000';
-        ctx.fillRect(0, 0, W, barH);
-        ctx.fillRect(0, H - barH, W, barH);
-
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.font = `700 ${Math.round(15 * s)}px "Playfair Display", "Noto Sans Sinhala", serif`;
-        ctx.fillStyle = state.accentColor;
-        ctx.fillText(`${state.gfxTag}   |   ${state.gfxTitle}   |   ${state.gfxCta}`, W / 2, barH / 2);
-      } else if (state.gfxStyle === 'breakingBar') {
-        const h = 48 * s;
-        ctx.fillStyle = state.accentColor;
-        ctx.fillRect(0, 0, W, h);
-        ctx.textBaseline = 'middle';
-        ctx.font = `900 ${Math.round(20 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
-        ctx.fillStyle = '#ffffff';
-        ctx.textAlign = 'center';
-        ctx.fillText(`${state.gfxTag}:  ${state.gfxTitle}  (${state.gfxCta})`, W / 2, h / 2);
-      } else if (state.gfxStyle === 'viewfinderHud') {
-        const pad = 34 * s;
-        ctx.fillStyle = Math.floor(t * 2) % 2 === 0 ? '#ef4444' : 'transparent';
-        ctx.beginPath();
-        ctx.arc(pad + 10 * s, pad + 12 * s, 7 * s, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.font = `700 ${Math.round(16 * s)}px "JetBrains Mono", monospace`;
-        ctx.fillStyle = '#ffffff';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(`REC  ${formatTimecode(t)}   ${state.gfxTag}`, pad + 26 * s, pad + 13 * s);
-      }
-
+      ctx.font = `600 ${Math.round(15 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`${state.gfxSub}  •  ${state.gfxCta}`, bx + 22 * s, by + 62 * s);
       ctx.restore();
     }
 
-    function renderSyncedCaptions(W, H, t) {
+    // BOTTOM VOICE SUBTITLES RENDERER
+    function renderBottomSubtitles(W, H, t) {
       const active = state.captions.find(c => t >= c.start && t <= c.end);
-      const displayStr = state._liveInterimCaption || (active ? active.text : '');
-      if (!displayStr) return;
+      if (!active || !active.text) return;
 
       const s = (state.capScale / 100) * (Math.min(W, H) / 720);
       const fontSize = Math.round(28 * s);
@@ -1148,7 +830,7 @@
       ctx.textBaseline = 'middle';
 
       const maxBoxW = W * 0.88;
-      const lines = wrapLines(ctx, displayStr, maxBoxW - 40, 2);
+      const lines = wrapLines(ctx, active.text, maxBoxW - 40, 2);
       const lineH = fontSize * 1.35;
       const boxH = lines.length * lineH + 22 * s;
       const widest = Math.max(...lines.map(l => ctx.measureText(l).width));
@@ -1156,10 +838,9 @@
       const cy = H * (state.capY / 100);
 
       if (state.captionStyle === 'broadcast') {
-        ctx.fillStyle = 'rgba(10, 11, 15, 0.88)';
+        ctx.fillStyle = 'rgba(8, 9, 12, 0.88)';
         roundRect(ctx, W / 2 - boxW / 2, cy - boxH / 2, boxW, boxH, 6);
         ctx.fill();
-
         ctx.fillStyle = state.accentColor;
         ctx.fillRect(W / 2 - boxW / 2, cy + boxH / 2 - 3 * s, boxW, 3 * s);
 
@@ -1211,27 +892,13 @@
             drawCover(imgs[idx].element, imgs[idx].element.width, imgs[idx].element.height, W, H, 1.04);
           }
         }
-      } else {
-        const g = ctx.createLinearGradient(0, 0, W, H);
-        g.addColorStop(0, '#131620');
-        g.addColorStop(1, '#090a0e');
-        ctx.fillStyle = g;
-        ctx.fillRect(0, 0, W, H);
-      }
-
-      if (state.vignette > 0) {
-        const rad = ctx.createRadialGradient(W / 2, H / 2, W * 0.25, W / 2, H / 2, W * 0.75);
-        rad.addColorStop(0, 'rgba(0,0,0,0)');
-        rad.addColorStop(1, `rgba(0,0,0,${state.vignette})`);
-        ctx.fillStyle = rad;
-        ctx.fillRect(0, 0, W, H);
       }
 
       if (!state.cleanMonitor) {
         renderBroadcastGraphics(W, H, t);
       }
 
-      renderSyncedCaptions(W, H, t);
+      renderBottomSubtitles(W, H, t);
     }
 
     function seekTo(sec) {
@@ -1326,7 +993,7 @@
         recorder.onstop = () => {
           const blob = new Blob(chunks, { type: 'video/mp4' });
           const url = URL.createObjectURL(blob);
-          const filename = `VibeCut-Premiere-Export-${Date.now()}.mp4`;
+          const filename = `VibeCut-Subtitled-${Date.now()}.mp4`;
 
           reDl.href = url;
           reDl.download = filename;
@@ -1405,9 +1072,7 @@
         e.target.value = '';
       });
 
-      document.getElementById('liveVoiceSyncBtn').addEventListener('click', toggleLiveVoiceSync);
-      document.getElementById('autoDetectVoiceSlotsBtn').addEventListener('click', detectVoiceSlotsFromVideoAudio);
-      document.getElementById('aiAudioTranscribeBtn').addEventListener('click', transcribeWithGeminiKey);
+      document.getElementById('whisperTranscribeBtn').addEventListener('click', extractSubtitlesFromVideoVoice);
 
       document.getElementById('addCaptionBtn').addEventListener('click', () => {
         const st = Number(state.currentTime.toFixed(1));
@@ -1444,7 +1109,7 @@
           state.captions = parsed;
           renderCaptionList();
           renderTimelineTracks();
-          showToast(`Imported ${parsed.length} captions from SRT!`);
+          showToast(`Imported ${parsed.length} captions!`);
         }
       });
 
@@ -1455,15 +1120,13 @@
 
       document.getElementById('cleanMonitorToggle').addEventListener('change', e => {
         state.cleanMonitor = e.target.checked;
-        renderTimelineTracks();
       });
 
-      document.getElementById('gfxTagInput').addEventListener('input', e => { state.gfxTag = e.target.value; renderTimelineTracks(); });
-      document.getElementById('gfxTitleInput').addEventListener('input', e => { state.gfxTitle = e.target.value; renderTimelineTracks(); });
+      document.getElementById('gfxTagInput').addEventListener('input', e => state.gfxTag = e.target.value);
+      document.getElementById('gfxTitleInput').addEventListener('input', e => state.gfxTitle = e.target.value);
       document.getElementById('gfxSubInput').addEventListener('input', e => state.gfxSub = e.target.value);
       document.getElementById('gfxCtaInput').addEventListener('input', e => state.gfxCta = e.target.value);
       document.getElementById('accentPicker').addEventListener('input', e => state.accentColor = e.target.value);
-      document.getElementById('vignetteSlider').addEventListener('input', e => state.vignette = parseInt(e.target.value, 10) / 100);
 
       document.querySelectorAll('.capstyle-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -1535,24 +1198,6 @@
         seekTo((parseInt(e.target.value, 10) / 10000) * state.duration);
       });
 
-      document.getElementById('openApiKeyModalBtn').addEventListener('click', () => {
-        document.getElementById('geminiApiKeyInput').value = state.geminiApiKey;
-        document.getElementById('apiKeyModal').classList.remove('hidden');
-        document.getElementById('apiKeyModal').classList.add('flex');
-      });
-      document.getElementById('closeApiModalBtn').addEventListener('click', () => {
-        document.getElementById('apiKeyModal').classList.add('hidden');
-        document.getElementById('apiKeyModal').classList.remove('flex');
-      });
-      document.getElementById('saveApiKeyBtn').addEventListener('click', () => {
-        state.geminiApiKey = document.getElementById('geminiApiKeyInput').value.trim();
-        localStorage.setItem('vibecut_gemini_key', state.geminiApiKey);
-        document.getElementById('apiKeyStatusBadge').textContent = state.geminiApiKey ? 'AI Key ✓' : 'AI Key';
-        document.getElementById('apiKeyModal').classList.add('hidden');
-        document.getElementById('apiKeyModal').classList.remove('flex');
-        showToast('API Key Saved!');
-      });
-
       document.getElementById('exportBtn').addEventListener('click', exportAsMP4);
       document.getElementById('closeExportBtn').addEventListener('click', () => {
         document.getElementById('exportModal').classList.add('hidden');
@@ -1560,20 +1205,13 @@
       });
     }
 
-    window.onload = () => {
-      if (state.geminiApiKey) document.getElementById('apiKeyStatusBadge').textContent = 'AI Key ✓';
-      if (window.location.protocol === 'file:') {
-        document.getElementById('httpsStatusBadge').textContent = 'NEEDS HTTPS';
-        document.getElementById('httpsStatusBadge').className = 'text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold';
-      }
-      updateSequenceResolution();
-      renderBroadcastTemplates();
-      syncInspectorInputs();
-      renderCaptionList();
-      renderTimelineTracks();
-      initEvents();
-      requestAnimationFrame(renderLoop);
-    };
+    updateSequenceResolution();
+    renderBroadcastTemplates();
+    syncInspectorInputs();
+    renderCaptionList();
+    renderTimelineTracks();
+    initEvents();
+    requestAnimationFrame(renderLoop);
   </script>
 </body>
 </html>
