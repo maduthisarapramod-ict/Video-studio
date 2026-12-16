@@ -1,0 +1,2340 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeCut AI Pro 4.0 — Exact Video Voice-to-Caption & 40-Min Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@400;500;600;700;800&family=Orbitron:wght@600;800&family=Playfair+Display:ital,wght@0,700;1,600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans Sinhala', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Noto Sans Sinhala', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              950: '#07070a',
+              900: '#0f1016',
+              800: '#171822',
+              700: '#232533',
+              600: '#323548',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #07070a;
+      color: #f4f4f6;
+      font-family: 'Inter', 'Noto Sans Sinhala', sans-serif;
+      overflow-x: hidden;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0f1016; }
+    ::-webkit-scrollbar-thumb { background: #2d3042; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #484c66; }
+
+    .canvas-stage-bg {
+      background-color: #090a0f;
+      background-image: radial-gradient(#1d1f2b 1px, transparent 1px);
+      background-size: 22px 22px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 5px;
+      border-radius: 999px;
+      background: #252736;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #8b5cf6;
+      margin-top: -4.5px;
+      box-shadow: 0 0 10px rgba(139, 92, 246, 0.75);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col select-none">
+
+  <!-- TOP STUDIO NAVBAR -->
+  <header class="h-16 bg-studio-900 border-b border-studio-700/80 px-3 sm:px-5 flex items-center justify-between gap-2 z-30 sticky top-0">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 via-fuchsia-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-violet-600/30">
+        <i class="fa-solid fa-closed-captioning text-white text-sm"></i>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-display font-extrabold text-base sm:text-lg tracking-tight bg-gradient-to-r from-white via-zinc-100 to-cyan-300 bg-clip-text text-transparent">VibeCut AI Pro 4.0</span>
+          <span class="hidden md:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Exact Voice Sync</span>
+        </div>
+        <p class="text-[11px] text-zinc-400 hidden sm:block">Video Voice-to-Caption • 40-Min Timeline • 24 Layouts</p>
+      </div>
+    </div>
+
+    <!-- Center Aspect Ratio, Language & Duration (Up to 40 Mins) -->
+    <div class="flex items-center gap-1.5 sm:gap-2 bg-studio-950/95 p-1.5 rounded-xl border border-studio-700/80">
+      <div class="flex items-center gap-1" id="aspectRatioGroup">
+        <button data-ratio="9:16" class="ratio-btn active px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 bg-violet-600 text-white shadow-sm transition">
+          <i class="fa-solid fa-mobile-screen text-[11px]"></i>
+          <span>9:16</span>
+        </button>
+        <button data-ratio="16:9" class="ratio-btn px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 text-zinc-400 hover:text-white hover:bg-studio-800 transition">
+          <i class="fa-solid fa-desktop text-[11px]"></i>
+          <span>16:9</span>
+        </button>
+        <button data-ratio="1:1" class="ratio-btn px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 text-zinc-400 hover:text-white hover:bg-studio-800 transition">
+          <i class="fa-regular fa-square text-[11px]"></i>
+          <span>1:1</span>
+        </button>
+      </div>
+
+      <div class="h-4 w-[1px] bg-studio-700 hidden md:block"></div>
+
+      <!-- Language Switcher -->
+      <div class="hidden md:flex items-center gap-1.5 px-1.5">
+        <i class="fa-solid fa-language text-cyan-400 text-sm"></i>
+        <select id="globalLangSelect" class="bg-transparent text-xs font-semibold text-zinc-200 focus:outline-none cursor-pointer">
+          <option value="auto" selected class="bg-studio-900">Auto (සිංහල + Eng)</option>
+          <option value="si" class="bg-studio-900">සිංහල (Sinhala)</option>
+          <option value="en" class="bg-studio-900">English</option>
+        </select>
+      </div>
+
+      <div class="h-4 w-[1px] bg-studio-700 hidden sm:block"></div>
+
+      <!-- Duration Selector up to 40 Minutes -->
+      <div class="hidden sm:flex items-center gap-1.5 px-1.5">
+        <i class="fa-regular fa-clock text-zinc-400 text-xs"></i>
+        <select id="durationSelect" class="bg-transparent text-xs font-semibold text-zinc-200 focus:outline-none cursor-pointer">
+          <option value="15" selected class="bg-studio-900">00:15 (15s)</option>
+          <option value="30" class="bg-studio-900">00:30 (30s)</option>
+          <option value="60" class="bg-studio-900">01:00 (1 Min)</option>
+          <option value="300" class="bg-studio-900">05:00 (5 Min)</option>
+          <option value="900" class="bg-studio-900">15:00 (15 Min)</option>
+          <option value="1800" class="bg-studio-900">30:00 (30 Min)</option>
+          <option value="2400" class="bg-studio-900">40:00 (40 Min Max)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Right Export & Sound Toggle -->
+    <div class="flex items-center gap-2">
+      <button id="unmuteVideoBtn" title="Toggle Video Voice Audio" class="px-2.5 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 transition text-xs font-semibold flex items-center gap-1.5">
+        <i class="fa-solid fa-volume-high" id="videoAudioIcon"></i>
+        <span class="hidden md:inline" id="videoAudioStatus">Sound On</span>
+      </button>
+      <button id="exportBtn" class="px-3.5 sm:px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 hover:opacity-95 text-white font-semibold text-xs sm:text-sm flex items-center gap-2 shadow-lg shadow-violet-600/30 transition active:scale-95">
+        <i class="fa-solid fa-download"></i>
+        <span>Export Video</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <!-- LEFT TOOL RAIL + DRAWER -->
+    <aside class="w-full lg:w-[390px] xl:w-[425px] bg-studio-900 border-b lg:border-b-0 lg:border-r border-studio-700/80 flex flex-col shrink-0">
+      <!-- 6 Navigation Tabs (Voice/CC is Active First!) -->
+      <div class="grid grid-cols-6 border-b border-studio-700/80 bg-studio-950/70 p-1.5 gap-1">
+        <button data-tab="captions" class="left-tab active flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-semibold bg-studio-800 text-cyan-300 border border-cyan-500/40 transition">
+          <i class="fa-solid fa-closed-captioning text-sm mb-1"></i>
+          <span>Voice CC</span>
+        </button>
+        <button data-tab="media" class="left-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-400 hover:text-white hover:bg-studio-800/60 transition">
+          <i class="fa-solid fa-video text-sm mb-1"></i>
+          <span>Video</span>
+        </button>
+        <button data-tab="templates" class="left-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-400 hover:text-white hover:bg-studio-800/60 transition">
+          <i class="fa-solid fa-layer-group text-sm mb-1"></i>
+          <span>24 Tpl</span>
+        </button>
+        <button data-tab="ai" class="left-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-400 hover:text-white hover:bg-studio-800/60 transition">
+          <i class="fa-solid fa-wand-magic-sparkles text-sm mb-1"></i>
+          <span>AI Ad</span>
+        </button>
+        <button data-tab="audio" class="left-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-400 hover:text-white hover:bg-studio-800/60 transition">
+          <i class="fa-solid fa-music text-sm mb-1"></i>
+          <span>Audio</span>
+        </button>
+        <button data-tab="style" class="left-tab flex flex-col items-center justify-center py-2 px-1 rounded-xl text-[10px] font-semibold text-zinc-400 hover:text-white hover:bg-studio-800/60 transition">
+          <i class="fa-solid fa-pen-to-square text-sm mb-1"></i>
+          <span>Overlay</span>
+        </button>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="p-4 overflow-y-auto max-h-[410px] lg:max-h-[calc(100vh-124px)] space-y-4">
+
+        <!-- TAB 1: EXACT VIDEO VOICE-TO-CAPTION (PRIMARY WORKFLOW) -->
+        <div id="panel-captions" class="tab-panel space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-waveform-lines"></i>
+              <span>Exact Video Voice-to-Caption</span>
+            </h2>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold">Audio AI Sync</span>
+          </div>
+
+          <!-- Step 1: Upload Video Right Here if Not Uploaded -->
+          <div class="bg-studio-800/80 p-3.5 rounded-2xl border border-studio-700/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">1. Upload Video (Up to 40 Mins)</span>
+              <span id="uploadedVideoBadge" class="text-[10px] font-semibold text-zinc-400">No video yet</span>
+            </div>
+            <label class="w-full py-2.5 px-3 rounded-xl bg-studio-950 hover:bg-studio-800 border border-dashed border-cyan-500/50 text-cyan-300 text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer transition">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span id="quickVideoUploadLabel">Select Video File (MP4, MOV, WebM)</span>
+              <input type="file" id="quickVideoInput" accept="video/*" class="hidden">
+            </label>
+          </div>
+
+          <!-- Step 2: Direct Audio Track Transcription Button -->
+          <div class="bg-gradient-to-br from-cyan-950/60 via-violet-950/50 to-studio-800/80 p-3.5 rounded-2xl border border-cyan-500/40 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">2. Transcribe Video's Actual Voice</span>
+              <select id="voiceTranscribeLang" class="bg-studio-950 border border-studio-700 rounded-lg px-2 py-1 text-[11px] text-zinc-200 focus:outline-none">
+                <option value="auto" selected>Auto (සිංහල / English)</option>
+                <option value="si">සිංහල (Sinhala Only)</option>
+                <option value="en">English Only</option>
+              </select>
+            </div>
+            <p class="text-[11px] text-zinc-300 leading-relaxed">
+              Upload කළ වීඩියෝවේ ඇතුළත <strong>කතා කරන කටහඬ (Audio Track)</strong> AI මගින් අසා, ඒ වචන ඒ විදියටම කතා කරන තත්පරයටම Match වෙන Captions ඉබේම සාදයි!
+            </p>
+
+            <button id="transcribeVideoAudioBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-violet-600 hover:opacity-95 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg shadow-cyan-600/25 transition active:scale-95">
+              <i class="fa-solid fa-ear-listen"></i>
+              <span id="transcribeBtnLabel">Transcribe Video Voice (Exact Sync)</span>
+            </button>
+
+            <!-- Transcription Progress Bar -->
+            <div id="transcribeProgressBox" class="hidden space-y-1.5 pt-1">
+              <div class="flex justify-between text-[11px]">
+                <span id="transcribeStatusText" class="text-cyan-300 font-semibold">Extracting audio waveform...</span>
+                <span id="transcribePctText" class="text-white font-mono">0%</span>
+              </div>
+              <div class="w-full h-2 bg-studio-950 rounded-full overflow-hidden border border-studio-700">
+                <div id="transcribeProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-violet-500 w-0 transition-all duration-200"></div>
+              </div>
+            </div>
+
+            <!-- Fallback Live Speech Listener + SRT Import -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button id="liveListenBtn" type="button" class="py-2 px-2.5 rounded-xl bg-studio-950 hover:bg-studio-800 border border-studio-700 text-zinc-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-microphone text-rose-400"></i>
+                <span id="liveListenLabel">Mic / Live Listen</span>
+              </button>
+              <label class="py-2 px-2.5 rounded-xl bg-studio-950 hover:bg-studio-800 border border-studio-700 text-zinc-200 text-[11px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition">
+                <i class="fa-solid fa-file-lines text-amber-400"></i>
+                <span>Import .SRT</span>
+                <input type="file" id="srtFileInput" accept=".srt,.vtt,.txt" class="hidden">
+              </label>
+            </div>
+          </div>
+
+          <!-- Step 3: Clean Caption-Only Mode & Caption Style -->
+          <div class="bg-studio-800/60 p-3 rounded-2xl border border-studio-700/60 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="text-xs font-semibold text-white block">Clean Caption-Only Mode</span>
+                <span class="text-[10px] text-zinc-400">Ad banners ඉවත් කර Video + Voice Captions පමණක් පෙන්වන්න</span>
+              </div>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggleCleanCaptionMode" class="sr-only peer">
+                <div class="w-9 h-5 bg-studio-950 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500"></div>
+              </label>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-studio-700/60">
+              <span class="text-xs font-semibold text-zinc-300">Show Voice Captions</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggleCaptions" checked class="sr-only peer">
+                <div class="w-9 h-5 bg-studio-950 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-violet-600"></div>
+              </label>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1.5 pt-1" id="captionStyleGroup">
+              <button data-capstyle="karaoke" class="capstyle-btn py-1.5 px-2 rounded-lg bg-violet-600 text-white text-[11px] font-semibold">CapCut Pop</button>
+              <button data-capstyle="subtitle" class="capstyle-btn py-1.5 px-2 rounded-lg bg-studio-950 text-zinc-400 border border-studio-700 text-[11px] font-semibold">Cinema Box</button>
+              <button data-capstyle="neon" class="capstyle-btn py-1.5 px-2 rounded-lg bg-studio-950 text-zinc-400 border border-studio-700 text-[11px] font-semibold">Bold Glow</button>
+            </div>
+          </div>
+
+          <!-- Editable Synced Caption Timeline List -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-zinc-300">Synced Voice Captions (<span id="captionCountHeader">3</span>)</span>
+              <div class="flex items-center gap-1.5">
+                <button id="clearCaptionsBtn" class="text-[11px] px-2 py-1 rounded-lg bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25 font-semibold">
+                  Clear
+                </button>
+                <button id="addCaptionLineBtn" class="text-[11px] px-2.5 py-1 rounded-lg bg-violet-600/20 text-violet-300 border border-violet-500/40 hover:bg-violet-600/30 font-semibold">
+                  + Add Line
+                </button>
+              </div>
+            </div>
+            <div id="captionSegmentsList" class="space-y-2">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: VIDEO & MULTI-PHOTO MEDIA -->
+        <div id="panel-media" class="tab-panel hidden space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Videos & Photo Slides</h2>
+            <span id="mediaCountBadge" class="text-[11px] text-cyan-400 font-semibold">0 Items</span>
+          </div>
+
+          <div class="bg-studio-800/60 p-4 rounded-2xl border border-dashed border-violet-500/50 text-center space-y-2">
+            <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-400 flex items-center justify-center mx-auto">
+              <i class="fa-solid fa-film text-base"></i>
+            </div>
+            <p class="text-xs font-semibold text-white">Upload Video (Up to 40 Mins) or Multiple Photos</p>
+            <p class="text-[11px] text-zinc-400">Upload කරන වීඩියෝවේ සැබෑ කටහඬ (Original Voice) සහ දිග (Duration) ඉබේම Timeline එකට සම්බන්ධ වේ.</p>
+            <label class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-plus"></i>
+              <span>Add Video / Photos</span>
+              <input type="file" id="multiMediaInput" accept="video/*,image/*" multiple class="hidden">
+            </label>
+          </div>
+
+          <!-- Video Original Audio Controls -->
+          <div class="bg-studio-800/60 p-3 rounded-2xl border border-studio-700/60 space-y-2.5">
+            <div class="flex justify-between text-xs">
+              <span class="text-zinc-300 font-semibold">Uploaded Video Voice Volume</span>
+              <span id="videoVolLabel" class="text-emerald-400 font-semibold">100%</span>
+            </div>
+            <input type="range" id="videoVolumeSlider" min="0" max="100" value="100" class="w-full">
+
+            <div class="flex justify-between text-xs pt-1">
+              <span class="text-zinc-400">Background Dim (Text Contrast)</span>
+              <span id="dimValueLabel" class="text-violet-400 font-semibold">15%</span>
+            </div>
+            <input type="range" id="bgDimSlider" min="0" max="80" value="15" class="w-full">
+          </div>
+
+          <div id="mediaQueueList" class="space-y-2"></div>
+        </div>
+
+        <!-- TAB 3: 24 DISTINCT TEMPLATES (ADS, SHORTS, REVIEWS, VLOGS) -->
+        <div id="panel-templates" class="tab-panel hidden space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-300">24 Distinct Category Layouts</h2>
+            <span class="text-[11px] text-violet-400 font-semibold">Ads • Shorts • Reviews • Vlogs</span>
+          </div>
+
+          <!-- 4 Specialized Category Pills -->
+          <div class="grid grid-cols-5 gap-1" id="templateCategoryBar">
+            <button data-cat="All" class="cat-pill active py-1.5 px-1 rounded-lg bg-violet-600 text-white text-[10px] font-bold">All (24)</button>
+            <button data-cat="Ads" class="cat-pill py-1.5 px-1 rounded-lg bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold">📢 Ads</button>
+            <button data-cat="Shorts" class="cat-pill py-1.5 px-1 rounded-lg bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold">⚡ Shorts</button>
+            <button data-cat="Reviews" class="cat-pill py-1.5 px-1 rounded-lg bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold">⭐ Reviews</button>
+            <button data-cat="Vlogs" class="cat-pill py-1.5 px-1 rounded-lg bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold">🎥 Vlogs</button>
+          </div>
+
+          <div id="templateGrid" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <!-- TAB 4: AI AD & SCRIPT GENERATOR -->
+        <div id="panel-ai" class="tab-panel hidden space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-violet-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-sparkles"></i>
+              <span>AI Ad Copy & Hook Generator</span>
+            </h2>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-500/30 font-semibold">Gemini AI</span>
+          </div>
+
+          <div class="space-y-3 bg-studio-800/60 p-3.5 rounded-2xl border border-studio-700/70">
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Content Category</label>
+              <div class="grid grid-cols-4 gap-1.5" id="aiModeButtons">
+                <button type="button" data-aimode="Ads" class="ai-mode-btn active py-1.5 px-1 rounded-xl bg-violet-600 text-white text-[11px] font-semibold">📢 Ad</button>
+                <button type="button" data-aimode="Shorts" class="ai-mode-btn py-1.5 px-1 rounded-xl bg-studio-950 border border-studio-700 text-zinc-300 text-[11px] font-semibold">⚡ Short</button>
+                <button type="button" data-aimode="Reviews" class="ai-mode-btn py-1.5 px-1 rounded-xl bg-studio-950 border border-studio-700 text-zinc-300 text-[11px] font-semibold">⭐ Review</button>
+                <button type="button" data-aimode="Vlogs" class="ai-mode-btn py-1.5 px-1 rounded-xl bg-studio-950 border border-studio-700 text-zinc-300 text-[11px] font-semibold">🎥 Vlog</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Language (භාෂාව)</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button type="button" data-ailang="si" class="ai-lang-btn py-2 px-3 rounded-xl bg-studio-950 border border-studio-700 text-xs font-semibold text-zinc-300 transition">
+                  🇱🇰 සිංහල (Sinhala)
+                </button>
+                <button type="button" data-ailang="en" class="ai-lang-btn active py-2 px-3 rounded-xl bg-violet-600 text-white text-xs font-semibold shadow transition">
+                  🇺🇸 English
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Topic / Product Details</label>
+              <textarea id="aiProductPrompt" rows="3" class="w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500 resize-none" placeholder="උදා: iPhone 16 Pro Max Unboxing & Camera Review..."></textarea>
+            </div>
+
+            <button id="generateAiAdBtn" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 via-fuchsia-600 to-cyan-500 hover:opacity-95 text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition active:scale-95">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span id="aiBtnLabel">Generate Matching Layout & Titles</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- TAB 5: AUDIO MIXER & BACKGROUND MUSIC -->
+        <div id="panel-audio" class="tab-panel hidden space-y-3.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Audio Mixer & Music Sync</h2>
+
+          <div class="bg-studio-800/60 p-3.5 rounded-2xl border border-studio-700/60 space-y-2.5">
+            <label class="block text-xs font-semibold text-zinc-200">Background Music Mode</label>
+            <div class="grid grid-cols-2 gap-2" id="builtinMusicGroup">
+              <button data-beat="none" class="beat-btn py-2 px-2.5 rounded-xl bg-violet-600 text-white text-xs font-semibold text-left flex items-center gap-2">
+                <i class="fa-solid fa-microphone-lines text-[11px]"></i>
+                <span>Original Voice Only</span>
+              </button>
+              <button data-beat="upbeat" class="beat-btn py-2 px-2.5 rounded-xl bg-studio-950 text-zinc-300 border border-studio-700 text-xs font-semibold text-left flex items-center gap-2 hover:border-violet-500">
+                <i class="fa-solid fa-bolt text-[11px]"></i>
+                <span>Upbeat Ad Beat</span>
+              </button>
+              <button data-beat="luxury" class="beat-btn py-2 px-2.5 rounded-xl bg-studio-950 text-zinc-300 border border-studio-700 text-xs font-semibold text-left flex items-center gap-2 hover:border-violet-500">
+                <i class="fa-solid fa-gem text-[11px]"></i>
+                <span>Vlog Lofi Chill</span>
+              </button>
+              <button data-beat="trap" class="beat-btn py-2 px-2.5 rounded-xl bg-studio-950 text-zinc-300 border border-studio-700 text-xs font-semibold text-left flex items-center gap-2 hover:border-violet-500">
+                <i class="fa-solid fa-fire text-[11px]"></i>
+                <span>Shorts Bass Beat</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-studio-800/60 p-3.5 rounded-2xl border border-dashed border-cyan-500/40 space-y-2">
+            <p class="text-xs font-semibold text-white">Upload Custom Background Music (MP3 / WAV)</p>
+            <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold cursor-pointer transition">
+              <i class="fa-solid fa-upload"></i>
+              <span>Upload Audio Track</span>
+              <input type="file" id="audioUploadInput" accept="audio/*" class="hidden">
+            </label>
+            <div id="customAudioBox" class="hidden flex items-center justify-between bg-studio-950 px-3 py-2 rounded-xl text-xs mt-2">
+              <span id="audioFileName" class="truncate text-emerald-400 max-w-[190px]">music.mp3</span>
+              <button id="removeAudioBtn" class="text-rose-400 hover:text-rose-300 font-bold">Remove</button>
+            </div>
+          </div>
+
+          <div class="bg-studio-800/60 p-3.5 rounded-2xl border border-studio-700/60 space-y-3">
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-zinc-300 font-medium">Background Music Volume</span>
+                <span id="volumeLabel" class="text-cyan-400 font-semibold">45%</span>
+              </div>
+              <input type="range" id="musicVolumeSlider" min="0" max="100" value="45" class="w-full">
+            </div>
+
+            <div class="flex items-center justify-between pt-1 border-t border-studio-700/60">
+              <span class="text-xs text-zinc-300">Audio Spectrum Visualizer</span>
+              <label class="relative inline-flex items-center cursor-pointer">
+                <input type="checkbox" id="toggleVisualizer" class="sr-only peer">
+                <div class="w-9 h-5 bg-studio-950 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-violet-600"></div>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: OVERLAY TEXT & TYPOGRAPHY -->
+        <div id="panel-style" class="tab-panel hidden space-y-3.5">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-300">Edit Overlay Titles & Badges</h2>
+
+          <div class="space-y-2.5 bg-studio-800/60 p-3.5 rounded-2xl border border-studio-700/60">
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Top Badge / Chapter / Rating Tag</label>
+              <input type="text" id="inputBadge" class="w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Main Title / Hook</label>
+              <textarea id="inputHeadline" rows="2" class="w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500 resize-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">Subtitle / Spec Details</label>
+              <input type="text" id="inputSubheadline" class="w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500">
+            </div>
+            <div>
+              <label class="block text-[11px] font-medium text-zinc-400 mb-1">CTA / Location / Verdict Tag</label>
+              <input type="text" id="inputCta" class="w-full bg-studio-950 border border-studio-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-violet-500">
+            </div>
+          </div>
+
+          <div class="bg-studio-800/60 p-3.5 rounded-2xl border border-studio-700/60 space-y-2.5">
+            <label class="block text-xs font-semibold text-zinc-300">Font Style</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button data-font="Noto Sans Sinhala" class="font-btn px-3 py-2 rounded-xl bg-studio-950 border border-studio-700 text-xs text-left hover:border-violet-500 transition" style="font-family: 'Noto Sans Sinhala'">සිංහල Clean Bold</button>
+              <button data-font="Plus Jakarta Sans" class="font-btn px-3 py-2 rounded-xl bg-studio-950 border border-studio-700 text-xs text-left hover:border-violet-500 transition" style="font-family: 'Plus Jakarta Sans'">Modern Jakarta</button>
+              <button data-font="Bebas Neue" class="font-btn px-3 py-2 rounded-xl bg-studio-950 border border-studio-700 text-sm tracking-wider text-left hover:border-violet-500 transition" style="font-family: 'Bebas Neue'">VIRAL IMPACT</button>
+              <button data-font="Orbitron" class="font-btn px-3 py-2 rounded-xl bg-studio-950 border border-studio-700 text-xs text-left hover:border-violet-500 transition" style="font-family: 'Orbitron'">TECH HUD</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
+
+    <!-- CENTER STAGE: LIVE CANVAS & 40-MINUTE TIMELINE -->
+    <main class="flex-1 flex flex-col canvas-stage-bg relative overflow-hidden">
+      <div class="flex-1 flex items-center justify-center p-4 sm:p-6 overflow-hidden">
+        <div class="relative rounded-2xl overflow-hidden shadow-2xl shadow-black/90 ring-1 ring-white/15 bg-black flex items-center justify-center">
+          <canvas id="videoCanvas" class="block max-w-full max-h-[55vh] lg:max-h-[66vh] w-auto h-auto"></canvas>
+
+          <!-- Top Status Pill -->
+          <div class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/10 flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-zinc-200 pointer-events-none">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span id="stageStatusText">Live Voice-Sync Preview</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- MULTI-TRACK 40-MINUTE TIMELINE FOOTER -->
+      <div class="bg-studio-900/95 backdrop-blur-md border-t border-studio-700/80 px-4 sm:px-6 py-3 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 sm:gap-2">
+            <button id="playPauseBtn" class="w-9 h-9 rounded-xl bg-violet-600 hover:bg-violet-500 text-white flex items-center justify-center shadow-md transition">
+              <i class="fa-solid fa-pause text-xs" id="playPauseIcon"></i>
+            </button>
+            <button id="skipBackBtn" title="Back 10s" class="px-2.5 h-9 rounded-xl bg-studio-800 hover:bg-studio-700 text-zinc-300 text-xs font-bold border border-studio-700 transition">
+              -10s
+            </button>
+            <button id="skipForwardBtn" title="Forward 10s" class="px-2.5 h-9 rounded-xl bg-studio-800 hover:bg-studio-700 text-zinc-300 text-xs font-bold border border-studio-700 transition">
+              +10s
+            </button>
+            <span class="text-xs font-mono text-zinc-300 ml-1">
+              <span id="currentTimeLabel" class="text-white font-semibold">00:00</span>
+              <span class="text-zinc-500"> / </span>
+              <span id="totalTimeLabel">00:15</span>
+            </span>
+          </div>
+
+          <div class="hidden md:flex items-center gap-2 text-xs text-zinc-400">
+            <span>Layout:</span>
+            <span id="activeTemplateName" class="px-2.5 py-1 rounded-lg bg-studio-800 text-cyan-300 font-semibold border border-studio-700">Viral Top-Hook Box</span>
+          </div>
+
+          <div class="text-[11px] text-zinc-400 font-medium">
+            <span id="resolutionLabel">720 × 1280 (9:16 HD)</span>
+          </div>
+        </div>
+
+        <input type="range" id="timelineScrubber" min="0" max="10000" value="0" class="w-full">
+
+        <!-- 4 Track Status Pills -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px] font-semibold">
+          <div class="px-2.5 py-1 rounded-lg bg-cyan-500/15 border border-cyan-500/30 text-cyan-300 truncate flex items-center gap-1.5">
+            <i class="fa-solid fa-closed-captioning"></i>
+            <span id="trackCaptionInfo">3 Voice Captions</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 truncate flex items-center gap-1.5">
+            <i class="fa-solid fa-video"></i>
+            <span id="trackMediaInfo">Upload Video for Voice Sync</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-violet-500/15 border border-violet-500/30 text-violet-300 truncate flex items-center gap-1.5">
+            <i class="fa-solid fa-layer-group"></i>
+            <span id="trackLayoutInfo">Layout Active</span>
+          </div>
+          <div class="px-2.5 py-1 rounded-lg bg-fuchsia-500/15 border border-fuchsia-500/30 text-fuchsia-300 truncate flex items-center gap-1.5">
+            <i class="fa-solid fa-volume-high"></i>
+            <span id="trackAudioInfo">Original Video Voice</span>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT INSPECTOR PANEL -->
+    <aside class="w-full lg:w-72 bg-studio-900 border-t lg:border-t-0 lg:border-l border-studio-700/80 p-4 overflow-y-auto max-h-[320px] lg:max-h-[calc(100vh-64px)] space-y-4 shrink-0">
+      <div class="flex items-center justify-between border-b border-studio-700/70 pb-2">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-zinc-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-sliders text-cyan-400"></i>
+          <span>Caption & Visual Inspector</span>
+        </h2>
+      </div>
+
+      <div class="bg-studio-800/60 p-3 rounded-2xl border border-studio-700/60 space-y-3">
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-zinc-300">Caption Text Size</span>
+            <span id="capScaleLabel" class="text-cyan-400 font-semibold">100%</span>
+          </div>
+          <input type="range" id="capScaleSlider" min="70" max="150" value="100" class="w-full">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-zinc-300">Caption Vertical Position</span>
+            <span id="capPosLabel" class="text-violet-400 font-semibold">78%</span>
+          </div>
+          <input type="range" id="capPosSlider" min="20" max="90" value="78" class="w-full">
+        </div>
+
+        <div>
+          <div class="flex justify-between text-xs mb-1">
+            <span class="text-zinc-300">Overlay Title Size</span>
+            <span id="fontScaleLabel" class="text-zinc-400 font-semibold">95%</span>
+          </div>
+          <input type="range" id="fontScaleSlider" min="60" max="135" value="95" class="w-full">
+        </div>
+      </div>
+
+      <div class="bg-studio-800/60 p-3 rounded-2xl border border-studio-700/60 space-y-2.5">
+        <h3 class="text-xs font-semibold text-zinc-200">Colors & Highlights</h3>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-zinc-400">Highlight / Accent</span>
+          <input type="color" id="accentColorPicker" value="#22d3ee" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer">
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-zinc-400">Title Color</span>
+          <input type="color" id="textColorPicker" value="#ffffff" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer">
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-zinc-400">Backdrop Start</span>
+          <input type="color" id="bgColor1Picker" value="#0f172a" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer">
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <span class="text-zinc-400">Backdrop End</span>
+          <input type="color" id="bgColor2Picker" value="#1e1b4b" class="w-7 h-7 rounded bg-transparent border-0 cursor-pointer">
+        </div>
+      </div>
+
+      <div class="p-3 rounded-2xl bg-gradient-to-br from-cyan-950/60 to-violet-950/50 border border-cyan-500/30 space-y-1.5">
+        <p class="text-xs font-bold text-cyan-300 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>How Voice Sync Works</span>
+        </p>
+        <p class="text-[11px] text-zinc-300 leading-relaxed">
+          1. Upload your video in <strong>Voice CC</strong>.<br>
+          2. Click <strong>Transcribe Video Voice</strong>.<br>
+          3. AI listens directly to the spoken audio track and syncs Sinhala/English subtitles to the exact second!
+        </p>
+      </div>
+    </aside>
+  </div>
+
+  <!-- EXPORT MODAL -->
+  <div id="exportModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+    <div class="bg-studio-900 border border-studio-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-5 text-center">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-tr from-violet-600 to-cyan-400 flex items-center justify-center mx-auto shadow-lg">
+        <i class="fa-solid fa-film text-white text-xl animate-bounce"></i>
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-lg font-bold text-white" id="exportModalTitle">Rendering HD Video + Voice...</h3>
+        <p class="text-xs text-zinc-400" id="exportModalSubtitle">Encoding video frames, synced captions & original audio.</p>
+      </div>
+      <div class="space-y-2">
+        <div class="w-full h-3 bg-studio-950 rounded-full overflow-hidden border border-studio-700">
+          <div id="exportProgressBar" class="h-full bg-gradient-to-r from-violet-600 via-fuchsia-500 to-cyan-400 w-0 transition-all duration-150"></div>
+        </div>
+        <div class="flex justify-between text-xs font-semibold">
+          <span class="text-zinc-400">Watermark-Free Export</span>
+          <span id="exportPercentText" class="text-cyan-400">0%</span>
+        </div>
+      </div>
+      <div id="exportDoneActions" class="hidden pt-2 flex gap-3">
+        <button id="closeExportModalBtn" class="flex-1 py-2.5 rounded-xl bg-studio-800 hover:bg-studio-700 text-white text-xs font-semibold transition">Back to Studio</button>
+        <a id="manualDownloadLink" download="vibecut-voice-synced.webm" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+          <i class="fa-solid fa-download"></i>
+          <span>Download Again</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-studio-800 border border-cyan-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs font-semibold">
+      <i class="fa-solid fa-circle-check text-emerald-400 text-sm"></i>
+      <span id="toastMessage">Ready!</span>
+    </div>
+  </div>
+
+  <!-- Hidden Audio Element -->
+  <audio id="hiddenUserAudio" loop crossorigin="anonymous" class="hidden"></audio>
+
+  <script>
+    /**
+     * VibeCut AI Pro 4.0
+     * - Direct Video Audio Track Extraction -> 16kHz Mono WAV -> Gemini Multimodal Speech Transcription
+     * - Exact Timestamp Synchronization (Sinhala & English)
+     * - 40-Minute (2400s) Timeline Support
+     * - 24 Distinct Visual Layouts across Ads, Shorts, Reviews, and Vlogs + Clean Caption-Only Mode
+     * - Real-time Unmuted Video Audio + Web Audio Mixer Export
+     */
+
+    const apiKey = ""; // Canvas runtime injects the API key automatically
+
+    // 24 DISTINCT LAYOUT TEMPLATES (6 Ads, 6 Shorts, 6 Reviews, 6 Vlogs)
+    const TEMPLATES = [
+      // --- SHORTS (6) ---
+      { id: 'shorts-hook-box', name: 'Viral Top-Hook Box', cat: 'Shorts', layout: 'shortsBanner', badge: '🔥 WATCH TILL END', headline: 'මේ රහස ඔබ දැනගෙන හිටියද?', sub: 'Save this video for later!', cta: 'FOLLOW FOR MORE', font: 'Noto Sans Sinhala', textColor: '#ffffff', accent: '#22d3ee', bg1: '#0f172a', bg2: '#1e1b4b', sticker: '⚡' },
+      { id: 'shorts-pop', name: 'Pop-Caption Kinetic', cat: 'Shorts', layout: 'minimalCenter', badge: 'TRENDING NOW', headline: '3 SECRETS YOU\nMUST KNOW', sub: 'Wait for the final result...', cta: 'LIKE & SHARE', font: 'Bebas Neue', textColor: '#facc15', accent: '#ec4899', bg1: '#09090b', bg2: '#3b0764', sticker: '🚀' },
+      { id: 'shorts-beat', name: 'Beat-Drop Neon Frame', cat: 'Shorts', layout: 'neonFrame', badge: 'VIRAL REEL', headline: 'UNBELIEVABLE\nTRANSFORMATION', sub: 'Before vs After in 10 seconds', cta: 'SUBSCRIBE 🔔', font: 'Orbitron', textColor: '#ffffff', accent: '#a855f7', bg1: '#1e1b4b', bg2: '#09090b', sticker: '🔥' },
+      { id: 'shorts-poll', name: 'Social Story Tag', cat: 'Shorts', layout: 'storyPill', badge: 'POV: YOU FOUND THIS', headline: 'WHICH ONE DO\nYOU PREFER?', sub: 'Comment A or B below 👇', cta: '@VIBECUT.STUDIO', font: 'Plus Jakarta Sans', textColor: '#ffffff', accent: '#38bdf8', bg1: '#0c4a6e', bg2: '#09090b', sticker: '💬' },
+      { id: 'shorts-cinema', name: 'Dark Motivation Quote', cat: 'Shorts', layout: 'cinemaLetterbox', badge: 'DAILY MINDSET', headline: 'WORK IN SILENCE\nLET SUCCESS TALK', sub: '2026 Focus Mode', cta: 'SAVE QUOTE', font: 'Playfair Display', textColor: '#fef3c7', accent: '#f59e0b', bg1: '#18181b', bg2: '#09090b', sticker: '🦁' },
+      { id: 'shorts-split', name: 'Top Title Split Card', cat: 'Shorts', layout: 'shortsBanner', badge: 'QUICK TIP 💡', headline: 'STOP DOING THIS\nMISTAKE TODAY!', sub: 'Try this pro trick instead', cta: 'SHARE WITH FRIENDS', font: 'Plus Jakarta Sans', textColor: '#ffffff', accent: '#10b981', bg1: '#064e3b', bg2: '#09090b', sticker: '✅' },
+
+      // --- ADS (6) ---
+      { id: 'ads-flash', name: 'Flash Sale Diagonal', cat: 'Ads', layout: 'adPromoCard', badge: '🔥 50% OFF FLASH SALE', headline: 'SUPER MEGA\nDISCOUNT DEAL', sub: 'Islandwide Cash on Delivery Available', cta: 'ORDER NOW ➔', font: 'Bebas Neue', textColor: '#facc15', accent: '#ef4444', bg1: '#450a0a', bg2: '#09090b', sticker: '🏷️' },
+      { id: 'ads-sinhala', name: 'සිංහල Super Promo', cat: 'Ads', layout: 'adPromoCard', badge: 'විශේෂ දීමනාවක්!', headline: 'අදම ඇණවුම්\nකරන්න!', sub: 'දිවයින පුරා නොමිලේ බෙදාහැරීම', cta: 'දැන්ම අමතන්න ➔', font: 'Noto Sans Sinhala', textColor: '#ffffff', accent: '#10b981', bg1: '#064e3b', bg2: '#0f172a', sticker: '✨' },
+      { id: 'ads-luxury', name: 'Luxury Editorial Frame', cat: 'Ads', layout: 'luxuryBorder', badge: 'LIMITED COLLECTION', headline: 'PURE ROYAL\nELEGANCE', sub: 'Crafted for those who demand the best', cta: 'SHOP COLLECTION', font: 'Playfair Display', textColor: '#fef3c7', accent: '#eab308', bg1: '#1c1917', bg2: '#422006', sticker: '💎' },
+      { id: 'ads-cyber', name: 'Cyber Gadget Promo', cat: 'Ads', layout: 'neonFrame', badge: 'NEW LAUNCH 2026', headline: 'NEXT-GEN\nSMART TECH', sub: '14-Day Battery • AMOLED Display', cta: 'BUY NOW • 40% OFF', font: 'Orbitron', textColor: '#ffffff', accent: '#22d3ee', bg1: '#1e1b4b', bg2: '#701a75', sticker: '⚡' },
+      { id: 'ads-food', name: 'Spicy Food & Delivery', cat: 'Ads', layout: 'adPromoCard', badge: 'HOT & FRESH', headline: 'TASTE THE\nREAL CRUNCH', sub: 'Buy 1 Get 1 Free on Combo Meals', cta: 'ORDER HOTLINE ➔', font: 'Plus Jakarta Sans', textColor: '#ffffff', accent: '#f97316', bg1: '#7c2d12', bg2: '#18181b', sticker: '🍔' },
+      { id: 'ads-clean', name: 'Apple-Style Clean Ad', cat: 'Ads', layout: 'storyPill', badge: 'INTRODUCING PRO', headline: 'SIMPLY\nPOWERFUL.', sub: 'Starting at Rs. 14,900/-', cta: 'LEARN MORE ➔', font: 'Plus Jakarta Sans', textColor: '#f8fafc', accent: '#3b82f6', bg1: '#0f172a', bg2: '#1e293b', sticker: '📱' },
+
+      // --- REVIEWS (6) ---
+      { id: 'rev-hud', name: 'Tech Spec-Sheet HUD', cat: 'Reviews', layout: 'reviewHud', badge: 'FULL TECH REVIEW', headline: 'CAMERA & BATTERY\nREAL WORLD TEST', sub: '4K 120fps • 5000mAh • Snapdragon', cta: 'SCORE: 9.5 / 10 ⭐', font: 'Orbitron', textColor: '#ffffff', accent: '#06b6d4', bg1: '#083344', bg2: '#09090b', sticker: '📊' },
+      { id: 'rev-rating', name: 'Pro Rating Meter', cat: 'Reviews', layout: 'reviewHud', badge: 'HONEST VERDICT', headline: 'IS IT WORTH\nYOUR MONEY?', sub: 'Build Quality: 9/10 • Value: 9.5/10', cta: 'HIGHLY RECOMMENDED ✅', font: 'Plus Jakarta Sans', textColor: '#ffffff', accent: '#10b981', bg1: '#022c22', bg2: '#09090b', sticker: '⭐' },
+      { id: 'rev-unbox', name: 'Unboxing Spotlight', cat: 'Reviews', layout: 'shortsBanner', badge: 'FIRST LOOK UNBOXING', headline: 'WHAT’S INSIDE\nTHE BOX?', sub: 'Full accessories & hands-on test', cta: 'WATCH FULL REVIEW', font: 'Plus Jakarta Sans', textColor: '#ffffff', accent: '#8b5cf6', bg1: '#2e1065', bg2: '#09090b', sticker: '📦' },
+      { id: 'rev-food', name: 'Cafe & Food Taste Test', cat: 'Reviews', layout: 'reviewHud', badge: 'COLOMBO FOOD REVIEW', headline: 'HONEST TASTE\nTEST & PRICE', sub: 'Taste: 9/10 • Portion: Huge • Price: $$', cta: 'MUST TRY SPOT 🍽️', font: 'Noto Sans Sinhala', textColor: '#ffedd5', accent: '#f59e0b', bg1: '#431407', bg2: '#1c1917', sticker: '🍕' },
+      { id: 'rev-vs', name: 'VS Comparison Card', cat: 'Reviews', layout: 'reviewHud', badge: 'HEAD-TO-HEAD TEST', headline: 'PRO MAX VS\nULTRA FLAGSHIP', sub: 'Speed, Camera & Night Mode compared', cta: 'WINNER REVEALED 🏆', font: 'Bebas Neue', textColor: '#ffffff', accent: '#f43f5e', bg1: '#4c0519', bg2: '#09090b', sticker: '⚔️' },
+      { id: 'rev-sinhala', name: 'සිංහල Tech Review', cat: 'Reviews', layout: 'reviewHud', badge: 'සිංහල REVIEW', headline: 'ගන්න කලින්\nඅනිවාර්යයෙන් බලන්න!', sub: 'හොඳ සහ නරක සියල්ල එකම තැනින්', cta: 'RATING: 9.2 / 10 ⭐', font: 'Noto Sans Sinhala', textColor: '#ffffff', accent: '#38bdf8', bg1: '#0c4a6e', bg2: '#09090b', sticker: '📱' },
+
+      // --- VLOGS (6) ---
+      { id: 'vlog-cinema', name: 'Cinematic Letterbox', cat: 'Vlogs', layout: 'cinemaLetterbox', badge: 'EPISODE 01 • TRAVEL FILM', headline: 'EXPLORING\nELLA & NUWARA ELIYA', sub: 'Shot on 4K • Cinematic Travel Diary', cta: '📍 SRI LANKA', font: 'Playfair Display', textColor: '#ffffff', accent: '#38bdf8', bg1: '#0f172a', bg2: '#09090b', sticker: '🏔️' },
+      { id: 'vlog-rec', name: 'Camcorder REC Timestamp', cat: 'Vlogs', layout: 'vlogCamcorder', badge: '● REC 4K 60FPS', headline: 'A DAY IN MY LIFE', sub: 'Behind the scenes & daily routine', cta: 'VLOG #24', font: 'Orbitron', textColor: '#f8fafc', accent: '#ef4444', bg1: '#18181b', bg2: '#09090b', sticker: '🎥' },
+      { id: 'vlog-pin', name: 'Travel Pin & Chapter', cat: 'Vlogs', layout: 'vlogLowerThird', badge: 'CHAPTER 01 • ARRIVAL', headline: 'MORNING IN\nDOWN SOUTH BEACH', sub: 'Surfing, coffee & sunset vibes', cta: '📍 MIRISSA BEACH', font: 'Plus Jakarta Sans', textColor: '#ffffff', accent: '#fb7185', bg1: '#881337', bg2: '#0f172a', sticker: '🌴' },
+      { id: 'vlog-lower', name: 'Clean Lower-Third Vlog', cat: 'Vlogs', layout: 'vlogLowerThird', badge: 'DAILY VLOG', headline: 'WEEKEND ROADTRIP\nWITH FRIENDS', sub: 'Full 30-minute adventure vlog', cta: 'NEW VLOG EVERY SUNDAY', font: 'Plus Jakarta Sans', textColor: '#ffffff', accent: '#10b981', bg1: '#064e3b', bg2: '#09090b', sticker: '🚗' },
+      { id: 'vlog-doc', name: 'Mini-Documentary Title', cat: 'Vlogs', layout: 'cinemaLetterbox', badge: 'ORIGINAL DOCUMENTARY', headline: 'UNTOLD STORIES\nOF THE ISLAND', sub: 'A visual journey through heritage', cta: 'PART 01', font: 'Playfair Display', textColor: '#fef9c3', accent: '#eab308', bg1: '#1c1917', bg2: '#09090b', sticker: '🎞️' },
+      { id: 'vlog-sinhala', name: 'සිංහල Travel Vlog', cat: 'Vlogs', layout: 'vlogLowerThird', badge: 'සිංහල VLOG', headline: 'ලස්සනම ගමනක්\nයමුද?', sub: 'සම්පූර්ණ විස්තරය වීඩියෝවෙන් බලන්න', cta: '📍 SRI LANKA', font: 'Noto Sans Sinhala', textColor: '#ffffff', accent: '#22d3ee', bg1: '#164e63', bg2: '#09090b', sticker: '✈️' }
+    ];
+
+    // MAIN STUDIO STATE
+    const state = {
+      activeTemplateId: 'shorts-hook-box',
+      selectedCategory: 'All',
+      aspectRatio: '9:16',
+      duration: 15,
+      currentTime: 0,
+      isPlaying: true,
+      isExporting: false,
+      aiLanguage: 'auto',
+      aiMode: 'Ads',
+
+      // Layout & Overlay Properties
+      layout: TEMPLATES[0].layout,
+      cleanCaptionOnly: false,
+      badge: TEMPLATES[0].badge,
+      headline: TEMPLATES[0].headline,
+      subheadline: TEMPLATES[0].sub,
+      cta: TEMPLATES[0].cta,
+      font: TEMPLATES[0].font,
+      fontScale: 95,
+      capScale: 100,
+      capPosY: 78, // Percentage of canvas height
+      textColor: TEMPLATES[0].textColor,
+      accentColor: TEMPLATES[0].accent,
+      bg1: TEMPLATES[0].bg1,
+      bg2: TEMPLATES[0].bg2,
+      bgDim: 0.15,
+      sticker: TEMPLATES[0].sticker,
+
+      // Uploaded Media Items: [{ type: 'video'|'image', name, element, url, file, duration }]
+      mediaItems: [],
+      videoMuted: false,
+      videoVolume: 1.0,
+
+      // Exact Voice-Synced Captions: [{ id, start, end, text }]
+      showCaptions: true,
+      captionStyle: 'karaoke',
+      captions: [
+        { id: 1, start: 0.2, end: 4.5, text: 'Upload your video & click Transcribe Video Voice!' },
+        { id: 2, start: 4.6, end: 9.8, text: 'AI listens to your actual voice & syncs exact captions.' },
+        { id: 3, start: 9.9, end: 15.0, text: 'Supports Sinhala, English & up to 40-minute videos!' }
+      ],
+
+      // Audio Mixer
+      builtinBeat: 'none',
+      customAudioReady: false,
+      musicVolume: 0.45,
+      visualizer: false
+    };
+
+    const canvas = document.getElementById('videoCanvas');
+    const ctx = canvas.getContext('2d');
+    const hiddenAudio = document.getElementById('hiddenUserAudio');
+
+    // Web Audio API Mixer (Mixes Video Voice + Custom Audio + Synth Beat into Export)
+    let audioCtx = null;
+    let masterGain = null;
+    let audioDestNode = null;
+    let beatInterval = null;
+    let beatStep = 0;
+    const connectedVideoNodes = new WeakSet();
+
+    function initWebAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 1.0;
+        audioDestNode = audioCtx.createMediaStreamDestination();
+        masterGain.connect(audioCtx.destination);
+        masterGain.connect(audioDestNode);
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function connectVideoElementToAudioMixer(videoEl) {
+      try {
+        initWebAudio();
+        if (!connectedVideoNodes.has(videoEl)) {
+          const srcNode = audioCtx.createMediaElementSource(videoEl);
+          srcNode.connect(masterGain);
+          connectedVideoNodes.add(videoEl);
+        }
+      } catch (e) {
+        // Fallback if browser restricts cross-origin or duplicate source node
+      }
+    }
+
+    function playSynthNote(freq, duration, type = 'triangle', gainVal = 0.15) {
+      if (!audioCtx || !masterGain) return;
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal * state.musicVolume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(masterGain);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function startProceduralBeat() {
+      stopProceduralBeat();
+      if (state.builtinBeat === 'none' || state.customAudioReady) return;
+      initWebAudio();
+
+      const patterns = {
+        upbeat: [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 349.23, 440.00],
+        luxury: [220.00, 261.63, 329.63, 392.00, 246.94, 293.66, 369.99, 440.00],
+        trap:   [130.81, 130.81, 155.56, 130.81, 174.61, 130.81, 196.00, 155.56]
+      };
+      const notes = patterns[state.builtinBeat] || patterns.upbeat;
+      const tempoMs = state.builtinBeat === 'luxury' ? 440 : 290;
+
+      beatInterval = setInterval(() => {
+        if (!state.isPlaying && !state.isExporting) return;
+        const note = notes[beatStep % notes.length];
+        const waveType = state.builtinBeat === 'trap' ? 'sawtooth' : state.builtinBeat === 'luxury' ? 'sine' : 'triangle';
+        playSynthNote(note, 0.22, waveType, 0.16);
+        beatStep++;
+      }, tempoMs);
+    }
+
+    function stopProceduralBeat() {
+      if (beatInterval) {
+        clearInterval(beatInterval);
+        beatInterval = null;
+      }
+    }
+
+    // Toast Helper
+    let toastTimer;
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      document.getElementById('toastMessage').textContent = msg;
+      box.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add('translate-y-20', 'opacity-0'), 3200);
+    }
+
+    // Format MM:SS (Supports up to 40:00)
+    function formatMMSS(sec) {
+      const totalSec = Math.max(0, Math.floor(sec));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function updateCanvasDimensions() {
+      const resLabel = document.getElementById('resolutionLabel');
+      if (state.aspectRatio === '9:16') {
+        canvas.width = 720;
+        canvas.height = 1280;
+        resLabel.textContent = '720 × 1280 (9:16 HD)';
+      } else if (state.aspectRatio === '16:9') {
+        canvas.width = 1280;
+        canvas.height = 720;
+        resLabel.textContent = '1280 × 720 (16:9 HD)';
+      } else {
+        canvas.width = 1080;
+        canvas.height = 1080;
+        resLabel.textContent = '1080 × 1080 (1:1 HD)';
+      }
+    }
+
+    /**
+     * ============================================================================
+     * DIRECT VIDEO AUDIO EXTRACTION & GEMINI SPEECH TRANSCRIPTION ENGINE
+     * Decodes actual audio track from uploaded video -> 16kHz Mono WAV -> Gemini AI
+     * ============================================================================
+     */
+    function audioBufferTo16kHzMonoWavBase64(audioBuffer, startSec = 0, durationSec = null) {
+      const targetSampleRate = 16000;
+      const srcRate = audioBuffer.sampleRate;
+      const totalDuration = audioBuffer.duration;
+      const actualStart = Math.min(startSec, totalDuration);
+      const actualDur = durationSec ? Math.min(durationSec, totalDuration - actualStart) : (totalDuration - actualStart);
+
+      const startOffset = Math.floor(actualStart * srcRate);
+      const frameCount = Math.floor(actualDur * srcRate);
+      const outLength = Math.max(1, Math.floor(actualDur * targetSampleRate));
+      const ratio = srcRate / targetSampleRate;
+
+      // Mix all channels to mono & downsample to 16kHz
+      const numChannels = audioBuffer.numberOfChannels;
+      const monoSamples = new Int16Array(outLength);
+      const channelData = [];
+      for (let c = 0; c < numChannels; c++) {
+        channelData.push(audioBuffer.getChannelData(c));
+      }
+
+      for (let i = 0; i < outLength; i++) {
+        const srcIdx = Math.min(startOffset + Math.floor(i * ratio), audioBuffer.length - 1);
+        let sum = 0;
+        for (let c = 0; c < numChannels; c++) {
+          sum += channelData[c][srcIdx] || 0;
+        }
+        const sample = Math.max(-1, Math.min(1, sum / numChannels));
+        monoSamples[i] = sample < 0 ? sample * 0x8000 : sample * 0x7FFF;
+      }
+
+      // Build 44-byte RIFF WAV header + PCM16 data
+      const dataByteLength = monoSamples.length * 2;
+      const wavBuffer = new ArrayBuffer(44 + dataByteLength);
+      const view = new DataView(wavBuffer);
+
+      function writeStr(offset, str) {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      }
+
+      writeStr(0, 'RIFF');
+      view.setUint32(4, 36 + dataByteLength, true);
+      writeStr(8, 'WAVE');
+      writeStr(12, 'fmt ');
+      view.setUint32(16, 16, true); // PCM chunk size
+      view.setUint16(20, 1, true);  // PCM format
+      view.setUint16(22, 1, true);  // 1 channel (Mono)
+      view.setUint32(24, targetSampleRate, true);
+      view.setUint32(28, targetSampleRate * 2, true); // Byte rate
+      view.setUint16(32, 2, true);  // Block align
+      view.setUint16(34, 16, true); // 16-bit
+      writeStr(36, 'data');
+      view.setUint32(40, dataByteLength, true);
+
+      const pcmBytes = new Uint8Array(wavBuffer, 44);
+      pcmBytes.set(new Uint8Array(monoSamples.buffer));
+
+      // Convert ArrayBuffer to Base64 in chunks to prevent call stack overflow
+      const fullBytes = new Uint8Array(wavBuffer);
+      let binary = '';
+      const chunkSize = 0x8000;
+      for (let i = 0; i < fullBytes.length; i += chunkSize) {
+        binary += String.fromCharCode.apply(null, fullBytes.subarray(i, i + chunkSize));
+      }
+      return btoa(binary);
+    }
+
+    async function transcribeUploadedVideoVoice() {
+      const videoItem = state.mediaItems.find(m => m.type === 'video' && m.file);
+      if (!videoItem) {
+        showToast('පළමුව Video එකක් Upload කරන්න! (Upload a video file first)');
+        return;
+      }
+
+      const btn = document.getElementById('transcribeVideoAudioBtn');
+      const btnLabel = document.getElementById('transcribeBtnLabel');
+      const progressBox = document.getElementById('transcribeProgressBox');
+      const statusText = document.getElementById('transcribeStatusText');
+      const pctText = document.getElementById('transcribePctText');
+      const progressBar = document.getElementById('transcribeProgressBar');
+      const langPref = document.getElementById('voiceTranscribeLang').value;
+
+      btn.disabled = true;
+      btnLabel.textContent = 'Listening to Video Voice...';
+      progressBox.classList.remove('hidden');
+
+      const updateProg = (pct, msg) => {
+        progressBar.style.width = `${pct}%`;
+        pctText.textContent = `${pct}%`;
+        statusText.textContent = msg;
+      };
+
+      try {
+        updateProg(12, 'Reading video file audio track...');
+        const arrayBuffer = await videoItem.file.arrayBuffer();
+
+        updateProg(28, 'Decoding spoken audio waveform...');
+        const decodeCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const audioBuffer = await decodeCtx.decodeAudioData(arrayBuffer);
+        const totalAudioSec = audioBuffer.duration;
+
+        // Slice into chunks of max 300 seconds (5 mins) each so even a 40-min video transcribes cleanly!
+        const chunkLenSec = 300;
+        const totalChunks = Math.max(1, Math.ceil(totalAudioSec / chunkLenSec));
+        let allTranscribedSegments = [];
+
+        const langInstruction = langPref === 'si'
+          ? 'Transcribe the spoken words accurately in SINHALA Unicode script (සිංහල අකුරු).'
+          : langPref === 'en'
+          ? 'Transcribe the spoken words accurately in ENGLISH.'
+          : 'Transcribe the EXACT spoken words in the language spoken (use Sinhala Unicode script සිංහල when Sinhala is spoken, English when English is spoken, or natural Sinhala+English mix as spoken in the audio).';
+
+        for (let c = 0; c < totalChunks; c++) {
+          const chunkStart = c * chunkLenSec;
+          const chunkDur = Math.min(chunkLenSec, totalAudioSec - chunkStart);
+          const basePct = 35 + Math.round((c / totalChunks) * 55);
+          updateProg(basePct, totalChunks > 1
+            ? `AI transcribing voice part ${c + 1}/${totalChunks} (${formatMMSS(chunkStart)} - ${formatMMSS(chunkStart + chunkDur)})...`
+            : 'AI listening to video voice & matching timestamps...');
+
+          const base64Wav = audioBufferTo16kHzMonoWavBase64(audioBuffer, chunkStart, chunkDur);
+
+          const prompt = `Listen carefully to the actual human speech/voice in this audio clip.
+${langInstruction}
+Break the transcription into short, natural subtitle segments (3 to 7 words per subtitle line) with exact start and end timestamps (in seconds relative to this audio clip, starting from 0.0 up to ${chunkDur.toFixed(1)}).
+Do NOT describe background visuals—ONLY transcribe the actual spoken words you hear in the audio.
+Return ONLY a valid JSON array of objects: [{"start": 0.0, "end": 2.4, "text": "..."}]`;
+
+          const payload = {
+            contents: [{
+              parts: [
+                { text: prompt },
+                {
+                  inlineData: {
+                    mimeType: "audio/wav",
+                    data: base64Wav
+                  }
+                }
+              ]
+            }],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "ARRAY",
+                items: {
+                  type: "OBJECT",
+                  properties: {
+                    start: { type: "NUMBER" },
+                    end: { type: "NUMBER" },
+                    text: { type: "STRING" }
+                  },
+                  required: ["start", "end", "text"]
+                }
+              }
+            }
+          };
+
+          const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+
+          let response = null;
+          let delay = 1000;
+          for (let attempt = 0; attempt < 4; attempt++) {
+            response = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            if (response.ok) break;
+            await new Promise(r => setTimeout(r, delay));
+            delay *= 2;
+          }
+
+          if (!response || !response.ok) {
+            throw new Error('Speech transcription request failed');
+          }
+
+          const result = await response.json();
+          const rawJson = result?.candidates?.[0]?.content?.parts?.[0]?.text || '[]';
+          const parsed = JSON.parse(rawJson);
+
+          if (Array.isArray(parsed)) {
+            parsed.forEach(seg => {
+              if (seg && seg.text && seg.text.trim()) {
+                allTranscribedSegments.push({
+                  id: Date.now() + Math.random(),
+                  start: Number((chunkStart + (Number(seg.start) || 0)).toFixed(1)),
+                  end: Number((chunkStart + (Number(seg.end) || (Number(seg.start) + 2))).toFixed(1)),
+                  text: seg.text.trim()
+                });
+              }
+            });
+          }
+        }
+
+        await decodeCtx.close();
+
+        if (allTranscribedSegments.length > 0) {
+          state.captions = allTranscribedSegments;
+          state.showCaptions = true;
+          document.getElementById('toggleCaptions').checked = true;
+          state.currentTime = 0;
+          videoItem.element.currentTime = 0;
+          state.isPlaying = true;
+          videoItem.element.play().catch(() => {});
+          updatePlayIcon();
+          renderCaptionSegments();
+          updateProg(100, `Done! ${allTranscribedSegments.length} exact voice captions synced!`);
+          showToast(`සාර්ථකයි! වීඩියෝවේ කටහඬට Match වෙන Captions ${allTranscribedSegments.length}ක් සෑදිණි!`);
+        } else {
+          updateProg(100, 'No clear speech detected in audio track.');
+          showToast('වීඩියෝවේ කටහඬ පැහැදිලිව හඳුනාගත නොහැකි විය. Mic/Live Listen උත්සාහ කරන්න.');
+        }
+      } catch (err) {
+        updateProg(100, 'Audio extraction issue — try Live Listen or .SRT');
+        showToast('Audio track decode error. Try Live Listen button while playing video.');
+      } finally {
+        btn.disabled = false;
+        btnLabel.textContent = 'Transcribe Video Voice (Exact Sync)';
+      }
+    }
+
+    /**
+     * FALLBACK: LIVE SPEECH RECOGNITION LISTENER (Sinhala si-LK / English en-US)
+     */
+    let liveRecognition = null;
+    let isLiveListening = false;
+    let liveSegStart = 0;
+
+    function toggleLiveSpeechListener() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        showToast('Live Speech Recognition requires Chrome or Edge browser.');
+        return;
+      }
+
+      const btn = document.getElementById('liveListenBtn');
+      const label = document.getElementById('liveListenLabel');
+
+      if (isLiveListening && liveRecognition) {
+        liveRecognition.stop();
+        return;
+      }
+
+      liveRecognition = new SpeechRecognition();
+      const langPref = document.getElementById('voiceTranscribeLang').value;
+      liveRecognition.lang = langPref === 'en' ? 'en-US' : 'si-LK';
+      liveRecognition.continuous = true;
+      liveRecognition.interimResults = true;
+
+      liveRecognition.onstart = () => {
+        isLiveListening = true;
+        liveSegStart = state.currentTime;
+        btn.classList.add('border-rose-500', 'bg-rose-950/50');
+        label.textContent = 'Listening... Stop';
+        showToast('Listening to voice... Speak or play audio clearly!');
+      };
+
+      liveRecognition.onresult = (event) => {
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const transcript = event.results[i][0].transcript.trim();
+          if (event.results[i].isFinal && transcript) {
+            const endSec = Math.min(state.duration, Math.max(liveSegStart + 1.5, Number(state.currentTime.toFixed(1))));
+            state.captions.push({
+              id: Date.now() + i,
+              start: Number(liveSegStart.toFixed(1)),
+              end: endSec,
+              text: transcript
+            });
+            liveSegStart = endSec;
+            renderCaptionSegments();
+          }
+        }
+      };
+
+      liveRecognition.onend = () => {
+        isLiveListening = false;
+        btn.classList.remove('border-rose-500', 'bg-rose-950/50');
+        label.textContent = 'Mic / Live Listen';
+      };
+
+      liveRecognition.start();
+    }
+
+    /**
+     * .SRT SUBTITLE FILE PARSER
+     */
+    function parseSRTContent(srtText) {
+      const blocks = srtText.trim().split(/\r?\n\r?\n/);
+      const parsed = [];
+      const timeToSec = (tStr) => {
+        const parts = tStr.replace(',', '.').split(':');
+        if (parts.length === 3) {
+          return parseFloat(parts[0]) * 3600 + parseFloat(parts[1]) * 60 + parseFloat(parts[2]);
+        }
+        return 0;
+      };
+
+      blocks.forEach((block, idx) => {
+        const lines = block.split(/\r?\n/);
+        const timeLine = lines.find(l => l.includes('-->'));
+        if (timeLine) {
+          const [sStr, eStr] = timeLine.split('-->').map(s => s.trim());
+          const textLines = lines.slice(lines.indexOf(timeLine) + 1).join(' ').trim();
+          if (textLines) {
+            parsed.push({
+              id: Date.now() + idx,
+              start: Number(timeToSec(sStr).toFixed(1)),
+              end: Number(timeToSec(eStr).toFixed(1)),
+              text: textLines
+            });
+          }
+        }
+      });
+      return parsed;
+    }
+
+    // Render 24 Template Cards
+    function renderTemplateCards() {
+      const grid = document.getElementById('templateGrid');
+      grid.innerHTML = '';
+      const filtered = state.selectedCategory === 'All'
+        ? TEMPLATES
+        : TEMPLATES.filter(t => t.cat === state.selectedCategory);
+
+      filtered.forEach(tpl => {
+        const isSelected = tpl.id === state.activeTemplateId && !state.cleanCaptionOnly;
+        const card = document.createElement('button');
+        card.className = `group relative rounded-2xl overflow-hidden border text-left transition-all p-2.5 flex flex-col justify-between h-28 ${
+          isSelected ? 'border-cyan-400 ring-2 ring-cyan-400/40' : 'border-studio-700 hover:border-zinc-500'
+        }`;
+        card.style.background = `linear-gradient(135deg, ${tpl.bg1}, ${tpl.bg2})`;
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between w-full">
+            <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-black/60 text-cyan-300">${tpl.cat}</span>
+            <span class="text-xs">${tpl.sticker || '✨'}</span>
+          </div>
+          <p class="text-[11px] font-extrabold leading-tight line-clamp-2 drop-shadow my-auto" style="color: ${tpl.textColor}; font-family: '${tpl.font}', sans-serif;">
+            ${tpl.headline.replace('\n', ' ')}
+          </p>
+          <div class="flex items-center justify-between w-full pt-1 border-t border-white/10">
+            <span class="text-[10px] font-semibold text-white/90 truncate">${tpl.name}</span>
+            ${isSelected ? '<i class="fa-solid fa-circle-check text-emerald-400 text-[10px]"></i>' : ''}
+          </div>
+        `;
+        card.addEventListener('click', () => applyTemplate(tpl.id));
+        grid.appendChild(card);
+      });
+    }
+
+    function applyTemplate(id) {
+      const tpl = TEMPLATES.find(t => t.id === id);
+      if (!tpl) return;
+
+      state.activeTemplateId = tpl.id;
+      state.layout = tpl.layout;
+      state.cleanCaptionOnly = false;
+      document.getElementById('toggleCleanCaptionMode').checked = false;
+
+      state.badge = tpl.badge;
+      state.headline = tpl.headline;
+      state.subheadline = tpl.sub;
+      state.cta = tpl.cta;
+      state.font = tpl.font;
+      state.textColor = tpl.textColor;
+      state.accentColor = tpl.accent;
+      state.bg1 = tpl.bg1;
+      state.bg2 = tpl.bg2;
+      state.sticker = tpl.sticker;
+
+      syncUIWithState();
+      renderTemplateCards();
+      showToast(`Applied ${tpl.cat} Layout: "${tpl.name}"`);
+    }
+
+    function renderCaptionSegments() {
+      const list = document.getElementById('captionSegmentsList');
+      list.innerHTML = '';
+      document.getElementById('captionCountHeader').textContent = state.captions.length;
+      document.getElementById('trackCaptionInfo').textContent = `${state.captions.length} Voice Captions`;
+
+      state.captions.forEach((cap, index) => {
+        const row = document.createElement('div');
+        row.className = 'bg-studio-800/85 p-2.5 rounded-xl border border-studio-700/70 space-y-2';
+        row.innerHTML = `
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <div class="flex items-center gap-1.5 text-zinc-400">
+              <button data-sec="${cap.start}" class="jump-cap-btn font-bold text-cyan-400 hover:underline" title="Jump to timestamp">#${index + 1}</button>
+              <input type="number" step="0.1" min="0" value="${cap.start}" data-idx="${index}" data-field="start" class="cap-time-input w-14 bg-studio-950 border border-studio-700 rounded px-1.5 py-0.5 text-white text-center font-mono">
+              <span>s →</span>
+              <input type="number" step="0.1" min="0.1" value="${cap.end}" data-idx="${index}" data-field="end" class="cap-time-input w-14 bg-studio-950 border border-studio-700 rounded px-1.5 py-0.5 text-white text-center font-mono">
+              <span>s</span>
+            </div>
+            <button data-idx="${index}" class="del-cap-btn text-rose-400 hover:text-rose-300 px-1.5">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+          <input type="text" value="${cap.text.replace(/"/g, '&quot;')}" data-idx="${index}" class="cap-text-input w-full bg-studio-950 border border-studio-700 rounded-lg px-2.5 py-1.5 text-xs text-white focus:outline-none focus:border-cyan-500">
+        `;
+        list.appendChild(row);
+      });
+
+      list.querySelectorAll('.jump-cap-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const sec = parseFloat(e.currentTarget.dataset.sec) || 0;
+          seekToTime(sec);
+        });
+      });
+
+      list.querySelectorAll('.cap-text-input').forEach(inp => {
+        inp.addEventListener('input', e => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          state.captions[idx].text = e.target.value;
+        });
+      });
+
+      list.querySelectorAll('.cap-time-input').forEach(inp => {
+        inp.addEventListener('change', e => {
+          const idx = parseInt(e.target.dataset.idx, 10);
+          const field = e.target.dataset.field;
+          state.captions[idx][field] = parseFloat(e.target.value) || 0;
+        });
+      });
+
+      list.querySelectorAll('.del-cap-btn').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const idx = parseInt(e.currentTarget.dataset.idx, 10);
+          state.captions.splice(idx, 1);
+          renderCaptionSegments();
+        });
+      });
+    }
+
+    function renderMediaQueue() {
+      const list = document.getElementById('mediaQueueList');
+      list.innerHTML = '';
+      document.getElementById('mediaCountBadge').textContent = `${state.mediaItems.length} Items`;
+
+      const vid = state.mediaItems.find(m => m.type === 'video');
+      if (vid) {
+        document.getElementById('uploadedVideoBadge').textContent = `${vid.name.slice(0, 18)} (${formatMMSS(vid.duration || state.duration)})`;
+        document.getElementById('uploadedVideoBadge').className = 'text-[10px] font-bold text-emerald-400';
+        document.getElementById('quickVideoUploadLabel').textContent = `Loaded: ${vid.name.slice(0, 26)}`;
+        document.getElementById('trackMediaInfo').textContent = `Video: ${vid.name.slice(0, 20)}`;
+      } else {
+        document.getElementById('uploadedVideoBadge').textContent = 'No video yet';
+        document.getElementById('uploadedVideoBadge').className = 'text-[10px] font-semibold text-zinc-400';
+        document.getElementById('quickVideoUploadLabel').textContent = 'Select Video File (MP4, MOV, WebM)';
+        document.getElementById('trackMediaInfo').textContent = state.mediaItems.length > 0 ? `${state.mediaItems.length} Photos` : 'Upload Video for Voice Sync';
+      }
+
+      state.mediaItems.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between bg-studio-800/80 p-2 rounded-xl border border-studio-700/70 text-xs';
+        card.innerHTML = `
+          <div class="flex items-center gap-2 overflow-hidden">
+            <i class="fa-solid ${item.type === 'video' ? 'fa-video text-cyan-400' : 'fa-image text-emerald-400'}"></i>
+            <span class="truncate text-zinc-200 max-w-[175px]">${item.name}</span>
+          </div>
+          <button data-idx="${idx}" class="remove-media-item text-rose-400 hover:text-rose-300 px-2 py-1">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        `;
+        list.appendChild(card);
+      });
+
+      list.querySelectorAll('.remove-media-item').forEach(btn => {
+        btn.addEventListener('click', e => {
+          const idx = parseInt(e.currentTarget.dataset.idx, 10);
+          const removed = state.mediaItems.splice(idx, 1)[0];
+          if (removed && removed.type === 'video') removed.element.pause();
+          renderMediaQueue();
+        });
+      });
+    }
+
+    function syncUIWithState() {
+      document.getElementById('inputBadge').value = state.badge;
+      document.getElementById('inputHeadline').value = state.headline;
+      document.getElementById('inputSubheadline').value = state.subheadline;
+      document.getElementById('inputCta').value = state.cta;
+
+      document.getElementById('textColorPicker').value = state.textColor;
+      document.getElementById('accentColorPicker').value = state.accentColor;
+      document.getElementById('bgColor1Picker').value = state.bg1;
+      document.getElementById('bgColor2Picker').value = state.bg2;
+
+      const tpl = TEMPLATES.find(t => t.id === state.activeTemplateId);
+      document.getElementById('activeTemplateName').textContent = state.cleanCaptionOnly
+        ? 'Clean Caption-Only'
+        : (tpl ? `${tpl.cat}: ${tpl.name}` : 'Custom Layout');
+      document.getElementById('trackLayoutInfo').textContent = state.cleanCaptionOnly
+        ? 'Clean Video + Captions'
+        : `${tpl ? tpl.cat : 'Custom'} Layout`;
+
+      renderCaptionSegments();
+      renderMediaQueue();
+    }
+
+    // Handle Video & Photo File Uploads (Auto-detects duration up to 40 mins & unmutes video voice!)
+    function handleUploadedFiles(fileList) {
+      const files = Array.from(fileList || []);
+      if (!files.length) return;
+
+      files.forEach(file => {
+        const url = URL.createObjectURL(file);
+        if (file.type.startsWith('video/')) {
+          // Replace previous video if uploading a main video
+          state.mediaItems = state.mediaItems.filter(m => m.type !== 'video');
+
+          const vid = document.createElement('video');
+          vid.src = url;
+          vid.loop = true;
+          vid.muted = state.videoMuted;
+          vid.volume = state.videoVolume;
+          vid.playsInline = true;
+          vid.crossOrigin = 'anonymous';
+
+          vid.onloadedmetadata = () => {
+            const vidDur = Math.min(2400, Math.max(1, Math.round(vid.duration)));
+            state.duration = vidDur;
+            state.currentTime = 0;
+
+            // Update duration dropdown dynamically
+            const durSelect = document.getElementById('durationSelect');
+            let opt = Array.from(durSelect.options).find(o => Number(o.value) === vidDur);
+            if (!opt) {
+              opt = document.createElement('option');
+              opt.value = String(vidDur);
+              opt.textContent = `${formatMMSS(vidDur)} (Video Length)`;
+              opt.className = 'bg-studio-900';
+              durSelect.prepend(opt);
+            }
+            durSelect.value = String(vidDur);
+
+            const item = state.mediaItems.find(m => m.element === vid);
+            if (item) item.duration = vidDur;
+            renderMediaQueue();
+
+            if (state.isPlaying) {
+              connectVideoElementToAudioMixer(vid);
+              vid.play().catch(() => {});
+            }
+            showToast(`Video loaded (${formatMMSS(vidDur)})! Click "Transcribe Video Voice" to sync captions.`);
+          };
+
+          state.mediaItems.unshift({ type: 'video', name: file.name, element: vid, url, file, duration: 15 });
+        } else if (file.type.startsWith('image/')) {
+          const img = new Image();
+          img.src = url;
+          state.mediaItems.push({ type: 'image', name: file.name, element: img, url, file });
+        }
+      });
+
+      renderMediaQueue();
+    }
+
+    // AI Category-Matched Layout & Title Generator
+    async function generateAILayoutAndCopy() {
+      const promptText = document.getElementById('aiProductPrompt').value.trim();
+      if (!promptText) {
+        showToast('කරුණාකර මාතෘකාව හෝ විස්තරය ඇතුළත් කරන්න!');
+        return;
+      }
+
+      const btn = document.getElementById('generateAiAdBtn');
+      const label = document.getElementById('aiBtnLabel');
+      const isSinhala = state.aiLanguage === 'si';
+      const cat = state.aiMode;
+
+      btn.disabled = true;
+      label.textContent = 'Generating Matching Layout...';
+
+      const catTemplates = TEMPLATES.filter(t => t.cat === cat);
+      const chosenTpl = catTemplates[Math.floor(Math.random() * catTemplates.length)] || TEMPLATES[0];
+      applyTemplate(chosenTpl.id);
+
+      const prompt = `Create short, high-impact overlay titles for a ${cat} video about: "${promptText}".
+Language: ${isSinhala ? 'Sinhala Unicode script (සිංහල)' : 'English'}.
+Return JSON: {"badge": "max 3 words", "headline": "max 5 words (use \\n for 2 lines)", "subheadline": "max 7 words", "cta": "max 4 words"}`;
+
+      const payload = {
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          responseMimeType: "application/json",
+          responseSchema: {
+            type: "OBJECT",
+            properties: {
+              badge: { type: "STRING" },
+              headline: { type: "STRING" },
+              subheadline: { type: "STRING" },
+              cta: { type: "STRING" }
+            },
+            required: ["badge", "headline", "subheadline", "cta"]
+          }
+        }
+      };
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+        if (parsed.headline) {
+          state.badge = parsed.badge;
+          state.headline = parsed.headline;
+          state.subheadline = parsed.subheadline;
+          state.cta = parsed.cta;
+          if (isSinhala) state.font = 'Noto Sans Sinhala';
+          syncUIWithState();
+        }
+      } catch (e) {
+        state.headline = promptText.slice(0, 28);
+        syncUIWithState();
+      } finally {
+        btn.disabled = false;
+        label.textContent = 'Generate Matching Layout & Titles';
+        showToast(`${cat} layout applied!`);
+      }
+    }
+
+    // Canvas Helpers
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    function drawCoverMedia(source, srcW, srcH, dstW, dstH, zoom = 1) {
+      if (!srcW || !srcH) return;
+      const scale = Math.max(dstW / srcW, dstH / srcH) * zoom;
+      const drawW = srcW * scale;
+      const drawH = srcH * scale;
+      ctx.drawImage(source, (dstW - drawW) / 2, (dstH - drawH) / 2, drawW, drawH);
+    }
+
+    function wrapTextLines(ctx, text, maxWidth, maxLines = 3) {
+      const words = text.split(' ');
+      const lines = [];
+      let current = '';
+      words.forEach(word => {
+        const test = current ? `${current} ${word}` : word;
+        if (ctx.measureText(test).width > maxWidth && current) {
+          lines.push(current);
+          current = word;
+        } else {
+          current = test;
+        }
+      });
+      if (current) lines.push(current);
+      return lines.slice(0, maxLines);
+    }
+
+    /**
+     * MAIN CANVAS FRAME RENDERER
+     * Renders Video/Photos + Distinct Category Layouts (Ads, Shorts, Reviews, Vlogs) + Exact Voice Captions
+     */
+    function drawCanvasFrame(t, duration) {
+      const W = canvas.width;
+      const H = canvas.height;
+      const progress = Math.min(1, Math.max(0, t / duration));
+
+      ctx.clearRect(0, 0, W, H);
+
+      // 1. Gradient Backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+      bgGrad.addColorStop(0, state.bg1);
+      bgGrad.addColorStop(1, state.bg2);
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // 2. Uploaded Video or Multi-Photo Slideshow
+      const videoItem = state.mediaItems.find(m => m.type === 'video');
+      if (videoItem && videoItem.element.readyState >= 2) {
+        drawCoverMedia(videoItem.element, videoItem.element.videoWidth, videoItem.element.videoHeight, W, H, 1.0);
+        if (state.bgDim > 0) {
+          ctx.fillStyle = `rgba(0, 0, 0, ${state.bgDim})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      } else if (state.mediaItems.length > 0) {
+        const count = state.mediaItems.length;
+        const slideDur = duration / count;
+        const idx = Math.min(count - 1, Math.floor(t / slideDur));
+        const localT = (t % slideDur) / slideDur;
+        const item = state.mediaItems[idx];
+        if (item && item.type === 'image' && item.element.complete) {
+          drawCoverMedia(item.element, item.element.width, item.element.height, W, H, 1.0 + localT * 0.1);
+          ctx.fillStyle = `rgba(0, 0, 0, ${state.bgDim})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+      }
+
+      // 3. Render Category-Specific Overlay Layout (Unless Clean Caption-Only Mode is ON)
+      if (!state.cleanCaptionOnly) {
+        renderDistinctLayout(W, H, t);
+      }
+
+      // 4. Optional Audio Visualizer
+      if (state.visualizer) {
+        drawVisualizer(W, H, t);
+      }
+
+      // 5. Exact Voice-Synced Captions (Always Crisp & Readable)
+      if (state.showCaptions) {
+        drawActiveCaption(W, H, t);
+      }
+
+      // 6. Top Timeline Progress Bar
+      ctx.fillStyle = state.accentColor;
+      ctx.fillRect(0, 0, W * progress, 6);
+    }
+
+    // 8 DISTINCT VISUAL LAYOUT RENDERERS FOR ADS, SHORTS, REVIEWS, AND VLOGS
+    function renderDistinctLayout(W, H, t) {
+      const s = (state.fontScale / 100) * (Math.min(W, H) / 720);
+      ctx.save();
+
+      if (state.layout === 'shortsBanner') {
+        // SHORTS: Top Solid Viral Hook Box (Leaves center/bottom completely clear for video + voice captions!)
+        const boxW = W * 0.88;
+        const lines = wrapTextLines(ctx, state.headline.replace(/\n/g, ' '), boxW - 40, 2);
+        const boxH = (75 + lines.length * 46) * s;
+        const bx = (W - boxW) / 2;
+        const by = H * 0.08;
+
+        ctx.fillStyle = 'rgba(9, 9, 11, 0.84)';
+        ctx.strokeStyle = state.accentColor;
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, bx, by, boxW, boxH, 20);
+        ctx.fill();
+        ctx.stroke();
+
+        // Badge pill on top edge
+        ctx.font = `800 ${Math.round(17 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+        const bText = state.badge.toUpperCase();
+        const bw = ctx.measureText(bText).width + 28 * s;
+        ctx.fillStyle = state.accentColor;
+        roundRectPath(ctx, W / 2 - bw / 2, by - 16 * s, bw, 32 * s, 999);
+        ctx.fill();
+        ctx.fillStyle = '#09090b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(bText, W / 2, by);
+
+        // Headline inside top box
+        ctx.font = `800 ${Math.round(36 * s)}px "${state.font}", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = state.textColor;
+        lines.forEach((line, i) => {
+          ctx.fillText(line, W / 2, by + (44 + i * 44) * s);
+        });
+      }
+      else if (state.layout === 'adPromoCard') {
+        // ADS: Top Promo Ribbon + Bottom-Center Offer Pill
+        const topH = 62 * s;
+        ctx.fillStyle = state.accentColor;
+        ctx.fillRect(0, 6, W, topH);
+        ctx.font = `800 ${Math.round(22 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = '#09090b';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`${state.badge}  •  ${state.cta}`, W / 2, 6 + topH / 2);
+
+        // Floating Headline at Top-Center below ribbon
+        ctx.font = `800 ${Math.round(48 * s)}px "${state.font}", "Noto Sans Sinhala", sans-serif`;
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = state.textColor;
+        const lines = state.headline.split('\n');
+        lines.forEach((line, i) => {
+          ctx.fillText(line, W / 2, topH + (55 + i * 54) * s);
+        });
+        ctx.shadowBlur = 0;
+      }
+      else if (state.layout === 'reviewHud') {
+        // REVIEWS: Tech Spec-Sheet Top HUD & Rating Score Badge
+        const pad = 28 * s;
+        const hudW = W - pad * 2;
+        const hudH = 128 * s;
+        ctx.fillStyle = 'rgba(7, 10, 18, 0.82)';
+        ctx.strokeStyle = state.accentColor + '99';
+        ctx.lineWidth = 2;
+        roundRectPath(ctx, pad, pad + 18 * s, hudW, hudH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${Math.round(16 * s)}px "Orbitron", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = state.accentColor;
+        ctx.fillText(state.badge, pad + 20 * s, pad + 44 * s);
+
+        ctx.font = `800 ${Math.round(28 * s)}px "${state.font}", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = state.textColor;
+        ctx.fillText(state.headline.replace('\n', ' '), pad + 20 * s, pad + 82 * s);
+
+        ctx.font = `600 ${Math.round(18 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = '#d4d4d8';
+        ctx.fillText(`${state.subheadline}  |  ${state.cta}`, pad + 20 * s, pad + 118 * s);
+      }
+      else if (state.layout === 'cinemaLetterbox') {
+        // VLOGS / CINEMA: Authentic 2.39:1 Black Cinematic Bars + Editorial Title
+        const barH = H * 0.11;
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, barH);
+        ctx.fillRect(0, H - barH, W, barH);
+
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${Math.round(16 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = state.accentColor;
+        ctx.fillText(`${state.badge}   •   ${state.cta}`, W / 2, barH / 2);
+
+        ctx.font = `700 ${Math.round(38 * s)}px "${state.font}", "Noto Sans Sinhala", sans-serif`;
+        ctx.shadowColor = 'rgba(0,0,0,0.8)';
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = state.textColor;
+        ctx.fillText(state.headline.replace('\n', ' '), W / 2, barH + 45 * s);
+        ctx.shadowBlur = 0;
+      }
+      else if (state.layout === 'vlogCamcorder') {
+        // VLOGS: Camcorder Blinking REC Indicator + Timecode Overlay
+        const pad = 34 * s;
+        ctx.fillStyle = 'rgba(0,0,0,0.55)';
+        roundRectPath(ctx, pad, pad, 210 * s, 42 * s, 10);
+        ctx.fill();
+
+        if (Math.floor(t * 2) % 2 === 0) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath();
+          ctx.arc(pad + 22 * s, pad + 21 * s, 7 * s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.font = `700 ${Math.round(16 * s)}px "Orbitron", monospace`;
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`REC ${formatMMSS(t)}`, pad + 38 * s, pad + 22 * s);
+
+        // Location / Vlog Episode Tag on top-right
+        ctx.textAlign = 'right';
+        ctx.fillStyle = state.accentColor;
+        ctx.fillText(state.cta, W - pad, pad + 22 * s);
+      }
+      else if (state.layout === 'vlogLowerThird') {
+        // VLOGS: Sleek Left-Aligned Lower-Third Chapter Card
+        const cardX = 32 * s;
+        const cardY = H * 0.10;
+        ctx.fillStyle = 'rgba(9, 9, 11, 0.78)';
+        roundRectPath(ctx, cardX, cardY, W * 0.76, 98 * s, 14);
+        ctx.fill();
+
+        ctx.fillStyle = state.accentColor;
+        ctx.fillRect(cardX, cardY + 12 * s, 6 * s, 74 * s);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.font = `700 ${Math.round(15 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = state.accentColor;
+        ctx.fillText(`${state.badge} • ${state.cta}`, cardX + 20 * s, cardY + 26 * s);
+
+        ctx.font = `800 ${Math.round(28 * s)}px "${state.font}", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = state.textColor;
+        ctx.fillText(state.headline.replace('\n', ' '), cardX + 20 * s, cardY + 64 * s);
+      }
+      else if (state.layout === 'luxuryBorder') {
+        // LUXURY DOUBLE GOLD BORDER FRAME
+        const pad = 26 * s;
+        ctx.strokeStyle = state.accentColor;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+        ctx.strokeRect(pad + 8, pad + 8, W - (pad + 8) * 2, H - (pad + 8) * 2);
+
+        ctx.textAlign = 'center';
+        ctx.font = `700 ${Math.round(18 * s)}px "Playfair Display", serif`;
+        ctx.fillStyle = state.accentColor;
+        ctx.fillText(state.badge, W / 2, pad + 42 * s);
+
+        ctx.font = `700 ${Math.round(42 * s)}px "${state.font}", "Noto Sans Sinhala", serif`;
+        ctx.fillStyle = state.textColor;
+        ctx.fillText(state.headline.replace('\n', ' '), W / 2, pad + 88 * s);
+      }
+      else {
+        // NEON / STORY PILL DEFAULT OVERLAY
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `800 ${Math.round(18 * s)}px "Inter", "Noto Sans Sinhala", sans-serif`;
+        ctx.fillStyle = state.accentColor;
+        ctx.fillText(state.badge, W / 2, H * 0.11);
+
+        ctx.font = `800 ${Math.round(44 * s)}px "${state.font}", "Noto Sans Sinhala", sans-serif`;
+        ctx.shadowColor = 'rgba(0,0,0,0.85)';
+        ctx.shadowBlur = 14;
+        ctx.fillStyle = state.textColor;
+        const lines = state.headline.split('\n');
+        lines.forEach((line, i) => {
+          ctx.fillText(line, W / 2, H * 0.17 + i * 50 * s);
+        });
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.restore();
+    }
+
+    function drawVisualizer(W, H, t) {
+      const bars = 24;
+      const totalWidth = W * 0.6;
+      const startX = (W - totalWidth) / 2;
+      const baseY = H * 0.93;
+      const barWidth = (totalWidth / bars) * 0.6;
+      const gap = totalWidth / bars;
+
+      ctx.save();
+      for (let i = 0; i < bars; i++) {
+        const wave = Math.abs(Math.sin(t * 8 + i * 0.45));
+        const barH = 6 + wave * 34;
+        ctx.fillStyle = state.accentColor + 'cc';
+        roundRectPath(ctx, startX + i * gap, baseY - barH / 2, barWidth, barH, 4);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    // EXACT VOICE-SYNCED CAPTION RENDERER (Auto-wraps Sinhala & English cleanly inside screen)
+    function drawActiveCaption(W, H, t) {
+      const active = state.captions.find(c => t >= c.start && t <= c.end);
+      if (!active || !active.text.trim()) return;
+
+      const scaleFactor = (state.capScale / 100) * (Math.min(W, H) / 720);
+      const fontSize = Math.round(30 * scaleFactor);
+      ctx.save();
+      ctx.font = `800 ${fontSize}px "Noto Sans Sinhala", "Inter", sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const maxBoxW = W * 0.88;
+      const lines = wrapTextLines(ctx, active.text, maxBoxW - 44, 3);
+      const lineH = fontSize * 1.35;
+      const boxH = lines.length * lineH + 26 * scaleFactor;
+      const widestLine = Math.max(...lines.map(l => ctx.measureText(l).width));
+      const boxW = Math.min(maxBoxW, widestLine + 52 * scaleFactor);
+      const capY = H * (state.capPosY / 100);
+
+      if (state.captionStyle === 'karaoke') {
+        // CapCut Pop Box with Accent Border
+        ctx.fillStyle = 'rgba(7, 7, 10, 0.86)';
+        ctx.strokeStyle = state.accentColor;
+        ctx.lineWidth = 3;
+        roundRectPath(ctx, W / 2 - boxW / 2, capY - boxH / 2, boxW, boxH, 16);
+        ctx.fill();
+        ctx.stroke();
+
+        lines.forEach((line, idx) => {
+          const ly = capY - ((lines.length - 1) * lineH) / 2 + idx * lineH;
+          ctx.fillStyle = idx === 0 ? '#ffffff' : state.accentColor;
+          ctx.fillText(line, W / 2, ly);
+        });
+      } else if (state.captionStyle === 'subtitle') {
+        // Full-Width Cinema Subtitle Bar
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
+        ctx.fillRect(0, capY - boxH / 2, W, boxH);
+        lines.forEach((line, idx) => {
+          const ly = capY - ((lines.length - 1) * lineH) / 2 + idx * lineH;
+          ctx.fillStyle = '#facc15';
+          ctx.fillText(line, W / 2, ly);
+        });
+      } else {
+        // Bold High-Contrast Stroke & Glow
+        ctx.lineWidth = 6 * scaleFactor;
+        ctx.strokeStyle = '#000000';
+        lines.forEach((line, idx) => {
+          const ly = capY - ((lines.length - 1) * lineH) / 2 + idx * lineH;
+          ctx.strokeText(line, W / 2, ly);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(line, W / 2, ly);
+        });
+      }
+
+      ctx.restore();
+    }
+
+    function seekToTime(targetSec) {
+      state.currentTime = Math.max(0, Math.min(state.duration, targetSec));
+      const vid = state.mediaItems.find(m => m.type === 'video');
+      if (vid && vid.element.duration) {
+        vid.element.currentTime = state.currentTime % vid.element.duration;
+      }
+      if (state.customAudioReady && hiddenAudio.duration) {
+        hiddenAudio.currentTime = state.currentTime % hiddenAudio.duration;
+      }
+    }
+
+    // Main Animation Loop (Synced accurately to uploaded video time when playing!)
+    let lastTs = 0;
+    function animationLoop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = (ts - lastTs) / 1000;
+      lastTs = ts;
+
+      const vid = state.mediaItems.find(m => m.type === 'video');
+
+      if (state.isPlaying && !state.isExporting) {
+        if (vid && !vid.element.paused && !isNaN(vid.element.currentTime)) {
+          state.currentTime = vid.element.currentTime;
+        } else {
+          state.currentTime += dt;
+          if (state.currentTime >= state.duration) state.currentTime = 0;
+        }
+      }
+
+      drawCanvasFrame(state.currentTime, state.duration);
+
+      document.getElementById('currentTimeLabel').textContent = formatMMSS(state.currentTime);
+      document.getElementById('totalTimeLabel').textContent = formatMMSS(state.duration);
+      if (!state.isExporting) {
+        document.getElementById('timelineScrubber').value = Math.round((state.currentTime / state.duration) * 10000);
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    /**
+     * REAL WATERMARK-FREE HD VIDEO EXPORTER (Includes Original Video Voice + Synced Captions!)
+     */
+    async function exportVideoFile() {
+      if (state.isExporting) return;
+      state.isExporting = true;
+      state.isPlaying = false;
+      seekToTime(0);
+
+      const modal = document.getElementById('exportModal');
+      const progressBar = document.getElementById('exportProgressBar');
+      const percentText = document.getElementById('exportPercentText');
+      const modalTitle = document.getElementById('exportModalTitle');
+      const modalSub = document.getElementById('exportModalSubtitle');
+      const doneActions = document.getElementById('exportDoneActions');
+      const downloadLink = document.getElementById('manualDownloadLink');
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      doneActions.classList.add('hidden');
+      progressBar.style.width = '0%';
+      percentText.textContent = '0%';
+      modalTitle.textContent = 'Rendering Voice-Synced Video...';
+      modalSub.textContent = 'Encoding HD frames, captions & original voice audio.';
+
+      try {
+        initWebAudio();
+        const canvasStream = canvas.captureStream(30);
+
+        // Route mixed audio (Video Voice + Custom Music + Synth Beat) into stream
+        if (audioDestNode) {
+          audioDestNode.stream.getAudioTracks().forEach(t => canvasStream.addTrack(t));
+        }
+
+        const vid = state.mediaItems.find(m => m.type === 'video');
+        if (vid) {
+          connectVideoElementToAudioMixer(vid.element);
+          vid.element.muted = state.videoMuted;
+          vid.element.currentTime = 0;
+          await vid.element.play().catch(() => {});
+        }
+
+        if (state.customAudioReady) {
+          hiddenAudio.currentTime = 0;
+          await hiddenAudio.play().catch(() => {});
+        } else if (state.builtinBeat !== 'none') {
+          startProceduralBeat();
+        }
+
+        const mime = ['video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm']
+          .find(m => MediaRecorder.isTypeSupported(m)) || '';
+        const recorder = new MediaRecorder(canvasStream, mime ? { mimeType: mime, videoBitsPerSecond: 6000000 } : undefined);
+        const chunks = [];
+
+        recorder.ondataavailable = e => { if (e.data && e.data.size > 0) chunks.push(e.data); };
+        recorder.onstop = () => {
+          const blob = new Blob(chunks, { type: mime || 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          const fileName = `vibecut-voice-captions-${Date.now()}.webm`;
+
+          downloadLink.href = url;
+          downloadLink.download = fileName;
+
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+
+          modalTitle.textContent = 'Export Complete!';
+          modalSub.textContent = 'Your video with exact voice-synced captions has been downloaded.';
+          doneActions.classList.remove('hidden');
+
+          if (state.customAudioReady) hiddenAudio.pause();
+          stopProceduralBeat();
+          state.isExporting = false;
+          state.isPlaying = true;
+          updatePlayIcon();
+        };
+
+        recorder.start();
+        const startMs = performance.now();
+        const totalMs = state.duration * 1000;
+
+        function step(now) {
+          const elapsed = now - startMs;
+          const tSec = Math.min(state.duration, elapsed / 1000);
+          state.currentTime = tSec;
+          drawCanvasFrame(tSec, state.duration);
+
+          const pct = Math.min(100, Math.round((elapsed / totalMs) * 100));
+          progressBar.style.width = `${pct}%`;
+          percentText.textContent = `${pct}%`;
+
+          if (elapsed < totalMs) requestAnimationFrame(step);
+          else recorder.stop();
+        }
+        requestAnimationFrame(step);
+      } catch (err) {
+        modalTitle.textContent = 'Export Finished';
+        modalSub.textContent = 'Use Chrome or Edge desktop for full video + audio encoding.';
+        doneActions.classList.remove('hidden');
+        state.isExporting = false;
+        state.isPlaying = true;
+      }
+    }
+
+    function updatePlayIcon() {
+      document.getElementById('playPauseIcon').className = state.isPlaying ? 'fa-solid fa-pause text-xs' : 'fa-solid fa-play text-xs';
+    }
+
+    // Bind All UI Events
+    function bindEvents() {
+      // Left Tabs
+      document.querySelectorAll('.left-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.left-tab').forEach(t => {
+            t.classList.remove('active', 'bg-studio-800', 'text-cyan-300', 'border', 'border-cyan-500/40');
+            t.classList.add('text-zinc-400');
+          });
+          tab.classList.add('active', 'bg-studio-800', 'text-cyan-300', 'border', 'border-cyan-500/40');
+          tab.classList.remove('text-zinc-400');
+
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`panel-${tab.dataset.tab}`).classList.remove('hidden');
+        });
+      });
+
+      // Aspect Ratio
+      document.querySelectorAll('.ratio-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ratio-btn').forEach(b => {
+            b.className = 'ratio-btn px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 text-zinc-400 hover:text-white hover:bg-studio-800 transition';
+          });
+          btn.className = 'ratio-btn active px-2 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1 bg-violet-600 text-white shadow-sm transition';
+          state.aspectRatio = btn.dataset.ratio;
+          updateCanvasDimensions();
+        });
+      });
+
+      // Language & Duration
+      document.getElementById('globalLangSelect').addEventListener('change', e => {
+        state.aiLanguage = e.target.value;
+        document.getElementById('voiceTranscribeLang').value = e.target.value;
+      });
+
+      document.getElementById('durationSelect').addEventListener('change', e => {
+        state.duration = parseInt(e.target.value, 10);
+        seekToTime(0);
+        showToast(`Timeline set to ${formatMMSS(state.duration)}`);
+      });
+
+      // Video Voice Mute/Unmute Toggle
+      document.getElementById('unmuteVideoBtn').addEventListener('click', () => {
+        state.videoMuted = !state.videoMuted;
+        const vid = state.mediaItems.find(m => m.type === 'video');
+        if (vid) {
+          vid.element.muted = state.videoMuted;
+          if (!state.videoMuted) connectVideoElementToAudioMixer(vid.element);
+        }
+        document.getElementById('videoAudioIcon').className = state.videoMuted ? 'fa-solid fa-volume-xmark text-rose-400' : 'fa-solid fa-volume-high';
+        document.getElementById('videoAudioStatus').textContent = state.videoMuted ? 'Muted' : 'Sound On';
+      });
+
+      // Upload Video / Media Handlers
+      document.getElementById('quickVideoInput').addEventListener('change', e => {
+        handleUploadedFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      document.getElementById('multiMediaInput').addEventListener('change', e => {
+        handleUploadedFiles(e.target.files);
+        e.target.value = '';
+      });
+
+      // Transcribe Video Voice Button (Exact Audio Sync)
+      document.getElementById('transcribeVideoAudioBtn').addEventListener('click', transcribeUploadedVideoVoice);
+      document.getElementById('liveListenBtn').addEventListener('click', toggleLiveSpeechListener);
+
+      // Import .SRT File
+      document.getElementById('srtFileInput').addEventListener('change', async e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const text = await file.text();
+        const parsed = parseSRTContent(text);
+        if (parsed.length > 0) {
+          state.captions = parsed;
+          renderCaptionSegments();
+          showToast(`Imported ${parsed.length} captions from ${file.name}!`);
+        } else {
+          showToast('Could not parse timestamps from SRT file.');
+        }
+        e.target.value = '';
+      });
+
+      // Clean Caption-Only Mode Toggle
+      document.getElementById('toggleCleanCaptionMode').addEventListener('change', e => {
+        state.cleanCaptionOnly = e.target.checked;
+        syncUIWithState();
+        renderTemplateCards();
+        showToast(state.cleanCaptionOnly ? 'Clean Caption-Only Mode Enabled' : 'Layout Overlay Enabled');
+      });
+
+      document.getElementById('toggleCaptions').addEventListener('change', e => {
+        state.showCaptions = e.target.checked;
+      });
+
+      document.querySelectorAll('.capstyle-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.capstyle-btn').forEach(b => {
+            b.className = 'capstyle-btn py-1.5 px-2 rounded-lg bg-studio-950 text-zinc-400 border border-studio-700 text-[11px] font-semibold';
+          });
+          btn.className = 'capstyle-btn py-1.5 px-2 rounded-lg bg-violet-600 text-white text-[11px] font-semibold';
+          state.captionStyle = btn.dataset.capstyle;
+        });
+      });
+
+      document.getElementById('clearCaptionsBtn').addEventListener('click', () => {
+        state.captions = [];
+        renderCaptionSegments();
+      });
+
+      document.getElementById('addCaptionLineBtn').addEventListener('click', () => {
+        const start = Number(state.currentTime.toFixed(1));
+        const end = Math.min(state.duration, Number((start + 2.5).toFixed(1)));
+        state.captions.push({
+          id: Date.now(),
+          start,
+          end,
+          text: 'නව උපසිරැසි පේළියක් / New subtitle'
+        });
+        renderCaptionSegments();
+      });
+
+      // Video Volume & Background Dim
+      document.getElementById('videoVolumeSlider').addEventListener('input', e => {
+        const v = parseInt(e.target.value, 10);
+        state.videoVolume = v / 100;
+        document.getElementById('videoVolLabel').textContent = `${v}%`;
+        const vid = state.mediaItems.find(m => m.type === 'video');
+        if (vid) vid.element.volume = state.videoVolume;
+      });
+
+      document.getElementById('bgDimSlider').addEventListener('input', e => {
+        const v = parseInt(e.target.value, 10);
+        state.bgDim = v / 100;
+        document.getElementById('dimValueLabel').textContent = `${v}%`;
+      });
+
+      // 24 Template Category Pills
+      document.querySelectorAll('.cat-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          document.querySelectorAll('.cat-pill').forEach(p => {
+            p.className = 'cat-pill py-1.5 px-1 rounded-lg bg-studio-800 text-zinc-400 hover:text-white text-[10px] font-bold';
+          });
+          pill.className = 'cat-pill active py-1.5 px-1 rounded-lg bg-violet-600 text-white text-[10px] font-bold';
+          state.selectedCategory = pill.dataset.cat;
+          renderTemplateCards();
+        });
+      });
+
+      // AI Layout Generator Controls
+      document.querySelectorAll('.ai-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ai-mode-btn').forEach(b => {
+            b.className = 'ai-mode-btn py-1.5 px-1 rounded-xl bg-studio-950 border border-studio-700 text-zinc-300 text-[11px] font-semibold';
+          });
+          btn.className = 'ai-mode-btn active py-1.5 px-1 rounded-xl bg-violet-600 text-white text-[11px] font-semibold';
+          state.aiMode = btn.dataset.aimode;
+        });
+      });
+
+      document.querySelectorAll('.ai-lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.ai-lang-btn').forEach(b => {
+            b.className = 'ai-lang-btn py-2 px-3 rounded-xl bg-studio-950 border border-studio-700 text-xs font-semibold text-zinc-300 transition';
+          });
+          btn.className = 'ai-lang-btn active py-2 px-3 rounded-xl bg-violet-600 text-white text-xs font-semibold shadow transition';
+          state.aiLanguage = btn.dataset.ailang;
+        });
+      });
+
+      document.getElementById('generateAiAdBtn').addEventListener('click', generateAILayoutAndCopy);
+
+      // Audio Mixer & Music
+      document.querySelectorAll('.beat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.beat-btn').forEach(b => {
+            b.className = 'beat-btn py-2 px-2.5 rounded-xl bg-studio-950 text-zinc-300 border border-studio-700 text-xs font-semibold text-left flex items-center gap-2 hover:border-violet-500';
+          });
+          btn.className = 'beat-btn py-2 px-2.5 rounded-xl bg-violet-600 text-white text-xs font-semibold text-left flex items-center gap-2';
+          state.builtinBeat = btn.dataset.beat;
+          if (state.builtinBeat === 'none') stopProceduralBeat();
+          else startProceduralBeat();
+        });
+      });
+
+      document.getElementById('audioUploadInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        stopProceduralBeat();
+        hiddenAudio.src = URL.createObjectURL(file);
+        hiddenAudio.volume = state.musicVolume;
+        state.customAudioReady = true;
+        if (state.isPlaying) hiddenAudio.play().catch(() => {});
+        document.getElementById('customAudioBox').classList.remove('hidden');
+        document.getElementById('audioFileName').textContent = file.name;
+        document.getElementById('trackAudioInfo').textContent = `Voice + ${file.name.slice(0, 14)}`;
+        showToast('Background music synced!');
+      });
+
+      document.getElementById('removeAudioBtn').addEventListener('click', () => {
+        state.customAudioReady = false;
+        hiddenAudio.pause();
+        hiddenAudio.src = '';
+        document.getElementById('customAudioBox').classList.add('hidden');
+        document.getElementById('trackAudioInfo').textContent = 'Original Video Voice';
+      });
+
+      document.getElementById('musicVolumeSlider').addEventListener('input', e => {
+        const v = parseInt(e.target.value, 10);
+        state.musicVolume = v / 100;
+        document.getElementById('volumeLabel').textContent = `${v}%`;
+        hiddenAudio.volume = state.musicVolume;
+      });
+
+      document.getElementById('toggleVisualizer').addEventListener('change', e => {
+        state.visualizer = e.target.checked;
+      });
+
+      // Overlay Text & Inspector Sliders
+      document.getElementById('inputBadge').addEventListener('input', e => state.badge = e.target.value);
+      document.getElementById('inputHeadline').addEventListener('input', e => state.headline = e.target.value);
+      document.getElementById('inputSubheadline').addEventListener('input', e => state.subheadline = e.target.value);
+      document.getElementById('inputCta').addEventListener('input', e => state.cta = e.target.value);
+
+      document.querySelectorAll('.font-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.font = btn.dataset.font;
+          showToast(`Font: ${state.font}`);
+        });
+      });
+
+      document.getElementById('capScaleSlider').addEventListener('input', e => {
+        state.capScale = parseInt(e.target.value, 10);
+        document.getElementById('capScaleLabel').textContent = `${state.capScale}%`;
+      });
+
+      document.getElementById('capPosSlider').addEventListener('input', e => {
+        state.capPosY = parseInt(e.target.value, 10);
+        document.getElementById('capPosLabel').textContent = `${state.capPosY}%`;
+      });
+
+      document.getElementById('fontScaleSlider').addEventListener('input', e => {
+        state.fontScale = parseInt(e.target.value, 10);
+        document.getElementById('fontScaleLabel').textContent = `${state.fontScale}%`;
+      });
+
+      document.getElementById('accentColorPicker').addEventListener('input', e => state.accentColor = e.target.value);
+      document.getElementById('textColorPicker').addEventListener('input', e => state.textColor = e.target.value);
+      document.getElementById('bgColor1Picker').addEventListener('input', e => state.bg1 = e.target.value);
+      document.getElementById('bgColor2Picker').addEventListener('input', e => state.bg2 = e.target.value);
+
+      // Playback & 40-Min Timeline Scrubber
+      document.getElementById('playPauseBtn').addEventListener('click', () => {
+        state.isPlaying = !state.isPlaying;
+        updatePlayIcon();
+        const vid = state.mediaItems.find(m => m.type === 'video');
+        if (state.isPlaying) {
+          if (vid) {
+            connectVideoElementToAudioMixer(vid.element);
+            vid.element.play().catch(() => {});
+          }
+          if (state.customAudioReady) hiddenAudio.play().catch(() => {});
+          else startProceduralBeat();
+        } else {
+          if (vid) vid.element.pause();
+          if (state.customAudioReady) hiddenAudio.pause();
+          stopProceduralBeat();
+        }
+      });
+
+      document.getElementById('skipBackBtn').addEventListener('click', () => seekToTime(state.currentTime - 10));
+      document.getElementById('skipForwardBtn').addEventListener('click', () => seekToTime(state.currentTime + 10));
+
+      document.getElementById('timelineScrubber').addEventListener('input', e => {
+        const target = (parseInt(e.target.value, 10) / 10000) * state.duration;
+        seekToTime(target);
+      });
+
+      document.getElementById('exportBtn').addEventListener('click', exportVideoFile);
+      document.getElementById('closeExportModalBtn').addEventListener('click', () => {
+        document.getElementById('exportModal').classList.add('hidden');
+        document.getElementById('exportModal').classList.remove('flex');
+      });
+    }
+
+    window.onload = function () {
+      updateCanvasDimensions();
+      renderTemplateCards();
+      syncUIWithState();
+      bindEvents();
+      requestAnimationFrame(animationLoop);
+    };
+  </script>
+</body>
+</html>
